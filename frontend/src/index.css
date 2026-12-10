@@ -152,6 +152,8 @@ html.lenis, html.lenis body { height: auto; }
 .panel {
   background: var(--panel);
   border-radius: var(--radius-card);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
 }
 /* El panel aparece recién cuando la imagen ya ocupa la pantalla */
 .scene .panel { opacity: clamp(0, (var(--p) - 0.47) * 10, 1); }

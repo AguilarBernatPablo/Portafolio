@@ -3,7 +3,13 @@ import atardecer from "./assets/atardecer.webp";
 import noche from "./assets/noche.webp";
 import inmoPortada from "./assets/inmo-portada.webp";
 import inmoCatalogo from "./assets/inmo-catalogo.webp";
-import levoLogo from "./assets/levo-logo.webp";
+import levoApp from "./assets/levo-app.webp";
+import levoInicio from "./assets/levo-inicio.webp";
+import levoComida from "./assets/levo-comida.webp";
+import levoProgreso from "./assets/levo-progreso.webp";
+import levoEntrenador from "./assets/levo-entrenador.webp";
+import levoEjercicio from "./assets/levo-ejercicio.webp";
+import levoPerfil from "./assets/levo-perfil.webp";
 
 // Todo lo que dice el sitio sobre mí está acá: para actualizarlo, se cambia este archivo.
 
@@ -25,7 +31,13 @@ export const images = {
   noche: { src: noche, width: 1600, height: 967, alt: "La costanera de Paraná de noche, con las luces reflejadas en el río" },
   inmoPortada: { src: inmoPortada, width: 1440, height: 900, alt: "Portada del sitio de Araceli Balbuena Negocios Inmobiliarios: «Tu lugar en el centro de Entre Ríos»" },
   inmoCatalogo: { src: inmoCatalogo, width: 1440, height: 900, alt: "Catálogo de propiedades con filtros por operación, zona, tipo y precio" },
-  levoLogo: { src: levoLogo, width: 512, height: 512, alt: "Logo de Levo" },
+  levoApp: { src: levoApp, width: 2006, height: 1254, alt: "Tres pantallas de Levo en el celular: inicio con la rutina del día, una sesión de piernas publicada y el perfil en la comunidad" },
+  levoInicio: { src: levoInicio, width: 195, height: 422, alt: "Inicio de Levo con la rutina del día y el botón para empezar a entrenar" },
+  levoComida: { src: levoComida, width: 195, height: 422, alt: "Pantalla de comida con las calorías del día y el registro por foto" },
+  levoProgreso: { src: levoProgreso, width: 195, height: 422, alt: "Pantalla de progreso con peso actual, tendencia e IMC" },
+  levoEntrenador: { src: levoEntrenador, width: 195, height: 422, alt: "Entrenador con IA que responde con tu historial de entrenamientos y comidas" },
+  levoEjercicio: { src: levoEjercicio, width: 195, height: 422, alt: "Ejercicio en curso con video, músculos que trabaja y series" },
+  levoPerfil: { src: levoPerfil, width: 195, height: 422, alt: "Perfil en la comunidad con publicaciones, seguidores y seguidos" },
 };
 
 export type ImageKey = keyof typeof images;
@@ -55,6 +67,7 @@ export interface Project {
   dates: string;
   image: ImageKey;
   second?: ImageKey;
+  screens?: ImageKey[];
   lines: string[];
   summary: string;
   groups: { title: string; items: string[] }[];
@@ -105,7 +118,8 @@ export const projects: Project[] = [
     name: "Levo",
     kind: "App web de entrenamiento, nutrición y progreso",
     dates: "2026 – actualidad",
-    image: "levoLogo",
+    image: "levoApp",
+    screens: ["levoInicio", "levoEjercicio", "levoComida", "levoProgreso", "levoEntrenador", "levoPerfil"],
     lines: [
       "Una app para entrenar, comer mejor y ver el progreso, pensada para el celular.",
       "La diseñé y la desarrollé de punta a punta.",
