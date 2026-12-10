@@ -7,7 +7,7 @@ Todos los recursos del recorrido 3D tienen licencia libre:
 
 Los modelos low poly vienen de [Poly Pizza](https://poly.pizza) y las texturas y entornos de [Poly Haven](https://polyhaven.com).
 Se bajan y convierten con `npm run recursos` (scripts/recursos.ts), que también escribe este archivo.
-El monitor, el teclado, el mouse, los cuadros y las tiras de luz del estudio están hechos en código.
+El monitor, el teclado, el mouse, las bibliotecas, los cuadros y las tiras de luz del estudio están hechos en código.
 
 ## Estudio
 
@@ -15,7 +15,6 @@ El monitor, el teclado, el mouse, los cuadros y las tiras de luz del estudio est
 |---|---|---|---|
 | [Desk](https://poly.pizza/m/V86Go2rlnq) | Modelo | Quaternius | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [Office Chair](https://poly.pizza/m/UfKvrZBK6C) | Modelo | Quaternius | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| [Bookcase Open](https://poly.pizza/m/MTH8ZwnA27) | Modelo | Kenney | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [Books](https://poly.pizza/m/dxt7dETAy9) | Modelo | CreativeTrio | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [Monstera Plant](https://poly.pizza/m/pkmHvN1O2V) | Modelo | Isa Lousberg | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [Houseplant](https://poly.pizza/m/bfLOqIV5uP) | Modelo | Quaternius | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |

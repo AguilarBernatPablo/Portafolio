@@ -283,7 +283,7 @@ function Polvo() {
 // Línea del camino (solo con ?debug).
 function LineaCamino() {
   const linea = useMemo(
-    () => new Line(new BufferGeometry().setFromPoints(curvaPosicion.getPoints(300)), new LineBasicMaterial({ color: "#ff7a2f" })),
+    () => new Line(new BufferGeometry().setFromPoints(curvaPosicion.getPoints(300)), new LineBasicMaterial({ color: "#7c3aed" })),
     [],
   );
   return <primitive object={linea} />;
