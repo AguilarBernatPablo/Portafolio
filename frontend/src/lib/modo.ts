@@ -1,32 +1,20 @@
-// Decide qué versión del sitio mostrar: el recorrido 3D o la página simple.
+// Decide qué versión del sitio mostrar: el recorrido por escenas o la página clásica.
 
 export type Modo = "3d" | "simple";
 
 const CLAVE = "version";
 
-function hayWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
 const reduceMovimiento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Señales de un equipo o una conexión que no van a aguantar bien una escena 3D.
-function equipoLento() {
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (nav.connection?.saveData) return true;
-  if (nav.deviceMemory !== undefined && nav.deviceMemory < 4) return true;
-  if (nav.hardwareConcurrency !== undefined && nav.hardwareConcurrency < 4) return true;
-  return false;
+// Si la persona pidió ahorrar datos, arrancamos por la versión clásica (el recorrido baja ~650 KB de imágenes).
+function ahorraDatos() {
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+  return !!nav.connection?.saveData;
 }
 
-/** ¿Se puede mostrar el 3D en este equipo? (sin mirar lo que eligió la persona) */
+/** ¿Se puede mostrar el recorrido? Con "reducir movimiento" no, porque está hecho de movimiento. */
 export function puede3D() {
-  return hayWebGL() && !reduceMovimiento();
+  return !reduceMovimiento();
 }
 
 export function modoInicial(): Modo {
@@ -40,7 +28,7 @@ export function modoInicial(): Modo {
   } catch {
     // Sin almacenamiento: se decide solo con el equipo.
   }
-  return equipoLento() ? "simple" : "3d";
+  return ahorraDatos() ? "simple" : "3d";
 }
 
 export function guardarModo(m: Modo) {

@@ -24,31 +24,31 @@
 /* Oscuro por defecto */
 :root {
   color-scheme: dark;
-  --bg: #0b0b0d;
-  --surface: #141417;
-  --raised: #1e1e23;
-  --line: #2a2a30;
-  --ink: #f2efe9;
-  --muted: #a3a2ab;
-  --accent: #ff7a2f;
-  --on-accent: #160b04;
-  --accent-ink: #ff7a2f;
+  --bg: #0b0a10;
+  --surface: #15131d;
+  --raised: #1f1b2a;
+  --line: #2d2839;
+  --ink: #f3f0f8;
+  --muted: #a7a2b8;
+  --accent: #7c3aed;
+  --on-accent: #ffffff;
+  /* Violeta claro para texto sobre fondo oscuro */
+  --accent-ink: #b69cff;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f3f1ec;
-  --surface: #e8e5de;
+  --bg: #f4f2f8;
+  --surface: #e9e5f1;
   --raised: #ffffff;
-  --line: #d6d2c9;
-  --ink: #141416;
-  --muted: #55545c;
-  --accent: #e8611a;
-  /* Texto oscuro sobre el naranja: el blanco no llegaba al contraste mínimo */
-  --on-accent: #160b04;
-  /* Naranja más oscuro para texto chico sobre fondo claro */
-  --accent-ink: #a63f0a;
+  --line: #d9d3e6;
+  --ink: #16131f;
+  --muted: #565169;
+  --accent: #6d28d9;
+  --on-accent: #ffffff;
+  /* Violeta oscuro para texto chico sobre fondo claro */
+  --accent-ink: #6d28d9;
 }
 
 html {
@@ -138,11 +138,38 @@ summary::-webkit-details-marker { display: none; }
 details[open] .chevron { transform: rotate(180deg); }
 .chevron { transition: transform 200ms var(--ease); }
 
-/* Paneles de texto sobre la escena 3D: fondo casi opaco para que el texto se lea en los dos modos */
+/* Paneles de texto sobre las escenas del recorrido: fondo casi opaco para que el texto se lea en los dos modos */
 .panel {
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   color: var(--ink);
   border-radius: var(--radius-card);
   box-shadow: inset 0 0 0 1px var(--line);
   backdrop-filter: blur(10px);
+}
+
+/* Indicador de "bajá" en la portada del recorrido: un mouse con la rueda que se mueve */
+.pista-scroll {
+  width: 26px;
+  height: 40px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 2px rgb(243 240 248 / 0.7);
+}
+.pista-scroll::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 4px;
+  height: 8px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: rgb(243 240 248 / 0.85);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pista-scroll::after { animation: rueda 1.8s var(--ease) infinite; }
+}
+@keyframes rueda {
+  0% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(12px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
 }

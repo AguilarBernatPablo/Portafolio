@@ -5,7 +5,7 @@ const d = (i: number) => ({ "--i": i }) as CSSProperties;
 const wrap = "mx-auto w-full max-w-[1400px] px-5 sm:px-10";
 const newTab = { target: "_blank", rel: "noreferrer" } as const;
 
-// Bloque de contacto: el mismo en la versión clásica y al final del recorrido 3D.
+// Bloque de contacto: el mismo en la versión clásica y al final del recorrido.
 export default function Contacto() {
   return (
     <section id="contacto" aria-labelledby="contacto-titulo" className="relative z-10 bg-bg px-3 pb-3 pt-6 lg:pt-8">
