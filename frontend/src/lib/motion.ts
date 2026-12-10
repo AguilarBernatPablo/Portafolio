@@ -1,65 +1,74 @@
 import Lenis from "lenis";
 
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let current: Lenis | null = null;
-
-export function scrollToTop() {
-  if (current) current.scrollTo(0, { immediate: true, force: true });
-  else window.scrollTo(0, 0);
+// Para cada escena calcula cuánto se recorrió (0 al entrar, 1 al salir) y lo deja en --p.
+function updateScenes() {
+  const vh = window.innerHeight;
+  document.querySelectorAll<HTMLElement>(".scene").forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.bottom < -vh || r.top > vh * 2) return;
+    const travel = Math.max(1, r.height - vh);
+    const p = Math.min(1, Math.max(0, -r.top / travel));
+    el.style.setProperty("--p", p.toFixed(4));
+  });
 }
 
-// Scroll lento y suave. Con movimiento reducido se usa el scroll nativo.
-export function startSmoothScroll() {
-  if (reduced()) return () => {};
-  const lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.85, smoothWheel: true });
-  current = lenis;
-  let id = 0;
-  const raf = (t: number) => {
-    lenis.raf(t);
-    id = requestAnimationFrame(raf);
-  };
-  id = requestAnimationFrame(raf);
-  return () => {
-    cancelAnimationFrame(id);
-    lenis.destroy();
-    current = null;
-  };
-}
+// Scroll lento y suave; las escenas se actualizan en cada cuadro del scroll.
+export function startMotion() {
+  let lenis: Lenis | null = null;
+  let frame = 0;
 
-// Cada parte marcada con data-reveal aparece una vez, al entrar en pantalla.
-export function observeReveals(root: ParentNode = document) {
-  const items = Array.from(root.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in)"));
-  if (!("IntersectionObserver" in window)) {
-    items.forEach((el) => el.classList.add("is-in"));
-    return () => {};
+  if (!reducedMotion()) {
+    lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.8, smoothWheel: true });
+    lenis.on("scroll", updateScenes);
+    const raf = (t: number) => {
+      lenis!.raf(t);
+      frame = requestAnimationFrame(raf);
+    };
+    frame = requestAnimationFrame(raf);
+  } else {
+    window.addEventListener("scroll", updateScenes, { passive: true });
   }
+
+  window.addEventListener("resize", updateScenes);
+  updateScenes();
+
+  // Los enlaces internos (#proyectos, #contacto) bajan con el mismo scroll suave.
+  const onClick = (e: MouseEvent) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (!a || !lenis) return;
+    const target = document.querySelector(a.getAttribute("href")!);
+    if (!target) return;
+    e.preventDefault();
+    lenis.scrollTo(target as HTMLElement, { offset: -72, duration: 2.2 });
+    history.replaceState(null, "", a.getAttribute("href"));
+  };
+  document.addEventListener("click", onClick);
+
+  return () => {
+    cancelAnimationFrame(frame);
+    lenis?.destroy();
+    window.removeEventListener("scroll", updateScenes);
+    window.removeEventListener("resize", updateScenes);
+    document.removeEventListener("click", onClick);
+  };
+}
+
+// Los bloques marcados con data-reveal aparecen una vez, al entrar en pantalla.
+export function observeReveals() {
+  const items = document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in)");
   const io = new IntersectionObserver(
     (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-in");
-          io.unobserve(entry.target);
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          e.target.classList.add("is-in");
+          io.unobserve(e.target);
         }
       }
     },
-    { rootMargin: "0px 0px -12% 0px", threshold: 0.05 },
+    { rootMargin: "0px 0px -10% 0px", threshold: 0.05 },
   );
   items.forEach((el) => io.observe(el));
-  return () => io.disconnect();
-}
-
-// La sección que cruza el centro de la pantalla decide qué muestra el ventanal.
-export function observeScenes(onScene: (id: string) => void, root: ParentNode = document) {
-  const sections = Array.from(root.querySelectorAll<HTMLElement>("[data-scene]"));
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) onScene((entry.target as HTMLElement).dataset.scene!);
-      }
-    },
-    { rootMargin: "-48% 0px -48% 0px" },
-  );
-  sections.forEach((el) => io.observe(el));
   return () => io.disconnect();
 }

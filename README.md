@@ -1,46 +1,32 @@
 # Portafolio · Pablo Aguilar Bernat
 
-Mi portafolio profesional: desarrollador full stack y estudiante de Ingeniería en Sistemas en Paraná, Entre Ríos.
+Mi portafolio personal: quién soy, cómo trabajo, mis proyectos y con qué tecnologías trabajo.
 
-El sitio tiene tres páginas (Inicio, Proyectos y Cómo trabajo). Media pantalla queda fija como un ventanal que cambia de escena según la sección, y la otra media se lee con scroll lento y contenido que aparece de a poco.
+Es una sola página con scroll lento. Cada parte arranca con una imagen en una ventana chica que se abre hasta ocupar la pantalla mientras bajás, y la información aparece de a poco encima.
 
 ## Estructura
 
 ```
-frontend/   Sitio en React 19 + TypeScript + Vite + Tailwind CSS 4
-backend/    API en Node.js + Express para el formulario de contacto
+frontend/   Sitio en React 19 + TypeScript + Vite + Tailwind CSS 4 (Lenis para el scroll suave)
 ```
+
+Todo el contenido (textos, proyectos, tecnologías) está en `frontend/src/data.ts`.
 
 ## Cómo correrlo
 
 ```bash
-# API (puerto 3001)
-cd backend
-cp .env.example .env   # completar con los datos de EmailJS
-npm install
-npm run dev
-
-# Sitio (puerto 5173, /api se redirige al backend)
 cd frontend
 npm install
-npm run dev
+npm run dev      # http://localhost:5173
+npm run build    # revisa tipos y arma dist/
 ```
-
-Tests del backend: `cd backend && npm test`.
 
 ## Publicar en Vercel
 
-Dos proyectos de Vercel apuntando a este mismo repositorio:
-
-| Proyecto | Root Directory | Variables de entorno |
-| --- | --- | --- |
-| Sitio | `frontend` | `VITE_API_URL` = URL del proyecto del backend |
-| API | `backend` | `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY`, `FRONTEND_ORIGIN` = URL del sitio |
-
-En EmailJS hay que activar *Account › Security › Allow EmailJS API for non-browser applications*.
+Un proyecto de Vercel con Root Directory `frontend`. No necesita variables de entorno: el contacto es por mail, WhatsApp, LinkedIn y GitHub.
 
 ## Ramas
 
 - `main`: lo publicado.
 - `develop`: integración.
-- `feature/*`: una rama por cambio (estructura, cada página).
+- `feature/*`: una rama por cambio.
