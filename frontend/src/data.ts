@@ -1,9 +1,8 @@
 import pablo from "./assets/pablo.webp";
 import atardecer from "./assets/atardecer.webp";
-import noche from "./assets/noche.webp";
 import inmoPortada from "./assets/inmo-portada.webp";
 import inmoCatalogo from "./assets/inmo-catalogo.webp";
-import levoApp from "./assets/levo-app.webp";
+import levoPromo from "./assets/levo-promo.webp";
 import levoInicio from "./assets/levo-inicio.webp";
 import levoComida from "./assets/levo-comida.webp";
 import levoProgreso from "./assets/levo-progreso.webp";
@@ -50,12 +49,11 @@ export const projectsLead = "Dos proyectos reales y online: uno para un cliente 
 export const contactLead = "Busco mi primera experiencia en un equipo donde pueda construir con IA y seguir aprendiendo.";
 
 export const images = {
-  pablo: { src: pablo, width: 1086, height: 1448, alt: "Retrato de Pablo Aguilar Bernat con remera negra" },
-  atardecer: { src: atardecer, width: 960, height: 1280, alt: "Atardecer sobre el río Paraná desde la costanera de Paraná, Entre Ríos" },
-  noche: { src: noche, width: 1600, height: 967, alt: "La costanera de Paraná de noche, con las luces reflejadas en el río" },
+  pablo: { src: pablo, width: 780, height: 1040, alt: "Retrato de Pablo Aguilar Bernat con remera negra" },
+  atardecer: { src: atardecer, width: 600, height: 800, alt: "Atardecer sobre el río Paraná desde la costanera de Paraná, Entre Ríos" },
   inmoPortada: { src: inmoPortada, width: 1440, height: 900, alt: "Portada del sitio de Araceli Balbuena Negocios Inmobiliarios: «Tu lugar en el centro de Entre Ríos»" },
   inmoCatalogo: { src: inmoCatalogo, width: 1440, height: 900, alt: "Catálogo de propiedades con filtros por operación, zona, tipo y precio" },
-  levoApp: { src: levoApp, width: 2006, height: 1254, alt: "Tres pantallas de Levo en el celular: inicio con la rutina del día, una sesión de piernas publicada y el perfil en la comunidad" },
+  levoPromo: { src: levoPromo, width: 1800, height: 941, alt: "Levo: «Entrená, comé y progresá». Tres pantallas de la app: inicio con la rutina del día, una sesión publicada en la comunidad y un perfil" },
   levoInicio: { src: levoInicio, width: 195, height: 422, alt: "Inicio de Levo con la rutina del día y el botón para empezar a entrenar" },
   levoComida: { src: levoComida, width: 195, height: 422, alt: "Pantalla de comida con las calorías del día y el registro por foto" },
   levoProgreso: { src: levoProgreso, width: 195, height: 422, alt: "Pantalla de progreso con peso actual, tendencia e IMC" },
@@ -66,23 +64,13 @@ export const images = {
 
 export type ImageKey = keyof typeof images;
 
-// Fotos de Wikimedia Commons: la licencia pide nombrar autor y licencia.
-export const credits = [
-  {
-    what: "Atardecer en la costanera de Paraná",
-    author: "Mariposa de madera",
-    license: "CC BY-SA 4.0",
-    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
-    source: "https://commons.wikimedia.org/wiki/File:Atardecer_en_la_costanera_de_Paran%C3%A1,_Entre_R%C3%ADos.jpg",
-  },
-  {
-    what: "La costanera de Paraná de noche",
-    author: "Jorge Suarez Verdier",
-    license: "CC BY-SA 3.0",
-    licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
-    source: "https://commons.wikimedia.org/wiki/File:Ciudad_de_Paran%C3%A1,_Vista_Nocturna_de_la_Costanera,_Enero_2010.jpg",
-  },
-];
+// La foto del atardecer es de Wikimedia Commons: la licencia pide nombrar autor y licencia.
+export const sunsetCredit = {
+  author: "Mariposa de madera",
+  license: "CC BY-SA 4.0",
+  licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+  source: "https://commons.wikimedia.org/wiki/File:Atardecer_en_la_costanera_de_Paran%C3%A1,_Entre_R%C3%ADos.jpg",
+};
 
 export interface Project {
   id: string;
@@ -90,14 +78,15 @@ export interface Project {
   kind: string;
   dates: string;
   image: ImageKey;
-  second?: ImageKey;
-  screens?: ImageKey[];
-  lines: string[];
   summary: string;
-  groups: { title: string; items: string[] }[];
   role: string;
+  highlights: string[];
   stack: string[];
   links: { label: string; href: string }[];
+  // Lo que va dentro de "Ver más"
+  more: { title: string; items: string[] }[];
+  gallery?: ImageKey[];
+  screens?: ImageKey[];
 }
 
 export const projects: Project[] = [
@@ -107,15 +96,17 @@ export const projects: Project[] = [
     kind: "Sitio web y sistema de gestión · cliente real",
     dates: "2026 – actualidad",
     image: "inmoPortada",
-    second: "inmoCatalogo",
-    lines: [
-      "Un sitio y un sistema de gestión para una inmobiliaria real de Libertador San Martín.",
-      "Lideré un equipo de 5 estudiantes durante 5 sprints de Scrum.",
-      "Diseñé las interfaces y desarrollé el backend.",
-    ],
     summary:
-      "Proyecto universitario para Araceli Balbuena Negocios Inmobiliarios: venta, alquiler y estadías por día, con un panel para que la inmobiliaria maneje todo su trabajo.",
-    groups: [
+      "Sitio y sistema de gestión para una inmobiliaria real de Libertador San Martín, hecho como proyecto universitario. Venta, alquiler y estadías por día, con un panel para administrar todo.",
+    role: "Líder del equipo y desarrollador full stack: repartí tareas, revisé los pull requests e integré los cambios.",
+    highlights: [
+      "Lideré un equipo de 5 estudiantes durante 5 sprints de Scrum.",
+      "Catálogo con filtros, mapa y comparador, agenda de visitas y reservas con Mercado Pago.",
+      "Panel con contratos y cobro de alquileres, respaldado por más de 250 pruebas automáticas.",
+    ],
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Node.js", "Express", "MongoDB Atlas", "Vercel"],
+    links: [{ label: "Ver el sitio", href: "https://negocios-inmobiliarios.vercel.app" }],
+    more: [
       {
         title: "Para los clientes",
         items: [
@@ -133,25 +124,25 @@ export const projects: Project[] = [
         ],
       },
     ],
-    role: "Líder del equipo: repartí las tareas, revisé los pull requests e integré en develop y main. Además fui desarrollador full stack.",
-    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Node.js", "Express", "MongoDB Atlas", "Vercel", "Git y GitHub", "+250 pruebas automáticas"],
-    links: [{ label: "Ver el sitio", href: "https://negocios-inmobiliarios.vercel.app" }],
+    gallery: ["inmoCatalogo"],
   },
   {
     id: "levo",
     name: "Levo",
-    kind: "App web de entrenamiento, nutrición y progreso",
+    kind: "App web de entrenamiento, nutrición y progreso · proyecto propio",
     dates: "2026 – actualidad",
-    image: "levoApp",
-    screens: ["levoInicio", "levoEjercicio", "levoComida", "levoProgreso", "levoEntrenador", "levoPerfil"],
-    lines: [
-      "Una app para entrenar, comer mejor y ver el progreso, pensada para el celular.",
-      "La diseñé y la desarrollé de punta a punta.",
-      "Ya funciona online, con una versión de prueba abierta.",
-    ],
+    image: "levoPromo",
     summary:
-      "Levo junta entrenamiento, nutrición y comunidad en una sola app instalable. Está en desarrollo y la construyo con agentes de IA: defino cada funcionalidad, reviso cada cambio por pull request y decido qué entra a producción.",
-    groups: [
+      "App web instalable de entrenamiento, nutrición y comunidad, pensada para el celular. Está en desarrollo y tiene una versión de prueba online.",
+    role: "Proyecto propio: diseño, desarrollo y decisiones de producto, construido con agentes de IA.",
+    highlights: [
+      "Comidas por foto con IA (Gemini) y datos nutricionales de USDA y Open Food Facts.",
+      "Entrenamientos con series, pesos y descansos, seguimiento del progreso y entrenador con IA.",
+      "Pruebas automáticas en GitHub Actions y despliegue automático en Render.",
+    ],
+    stack: ["JavaScript", "Node.js", "Express", "MongoDB Atlas", "PWA", "Gemini API", "GitHub Actions", "Render"],
+    links: [{ label: "Probar Levo", href: "https://levo-2pst.onrender.com/" }],
+    more: [
       {
         title: "Qué hace",
         items: [
@@ -172,12 +163,11 @@ export const projects: Project[] = [
           "Validación de datos en el servidor, aislamiento entre usuarios y migraciones seguras.",
           "Pruebas unitarias, de integración y de punta a punta con navegador real, en GitHub Actions antes de cada cambio.",
           "Versión de prueba en Render, con despliegue automático desde GitHub.",
+          "La construyo con agentes de IA: defino cada funcionalidad, reviso cada cambio por pull request y decido qué entra a producción.",
         ],
       },
     ],
-    role: "Proyecto propio: diseño, desarrollo y decisiones de producto.",
-    stack: ["JavaScript", "Node.js", "Express", "MongoDB Atlas", "PWA", "Gemini API", "GitHub Actions", "Render"],
-    links: [{ label: "Probar Levo", href: "https://levo-2pst.onrender.com/" }],
+    screens: ["levoInicio", "levoEjercicio", "levoComida", "levoProgreso", "levoEntrenador", "levoPerfil"],
   },
 ];
 
