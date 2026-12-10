@@ -95,5 +95,29 @@ export function visibilidad(e: Estacion, p: number) {
 /** Punto medio de la parada: adonde llevan los enlaces y el botón de saltar. */
 export const centro = (e: Estacion) => (e.desde + e.hasta) / 2;
 
-/** Alto del recorrido en pantallas. Más alto = más lento. */
-export const LARGO = 9;
+/**
+ * Alto de la pista en pantallas. Las primeras 9 son el recorrido por las estaciones;
+ * después viene el final: 1 pantalla de acercamiento a la pantalla del monitor y 1 de cierre.
+ */
+const PANTALLAS_RECORRIDO = 9;
+const PANTALLAS_ACERCAMIENTO = 1;
+const PANTALLAS_CIERRE = 1;
+export const LARGO = PANTALLAS_RECORRIDO + PANTALLAS_ACERCAMIENTO + PANTALLAS_CIERRE;
+const FIN_RECORRIDO = PANTALLAS_RECORRIDO / LARGO;
+const FIN_ACERCAMIENTO = (PANTALLAS_RECORRIDO + PANTALLAS_ACERCAMIENTO) / LARGO;
+
+/**
+ * Parte el avance de toda la pista (0 a 1) en dos:
+ * p: avance por las estaciones (0 a 1), z: acercamiento al monitor (0 a 1).
+ */
+export function partesDelScroll(total: number) {
+  const p = Math.min(1, Math.max(0, total / FIN_RECORRIDO));
+  const z = Math.min(1, Math.max(0, (total - FIN_RECORRIDO) / (FIN_ACERCAMIENTO - FIN_RECORRIDO)));
+  return { p, z };
+}
+
+/** Punto de la pista (0 a 1) adonde lleva cada enlace: el medio de cada parada y del cierre. */
+export const anclaDeEstacion = (e: Estacion) => centro(e) * FIN_RECORRIDO;
+export const anclaDeCierre = (FIN_ACERCAMIENTO + 1) / 2;
+/** Desde qué punto de la pista se considera que se está en el cierre. */
+export const inicioDelCierre = FIN_RECORRIDO + (FIN_ACERCAMIENTO - FIN_RECORRIDO) * 0.6;
