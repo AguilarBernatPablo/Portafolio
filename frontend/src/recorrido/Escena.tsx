@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import {
   AdditiveBlending,
@@ -20,17 +20,16 @@ import {
   type HemisphereLight,
 } from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { images, projects } from "../data";
 import { curvaMirada, curvaPosicion, scrollACurva } from "./camino";
 import Efectos from "./Efectos";
 import Cielo from "./Cielo";
+import Estudio from "./Estudio";
+import { conMeshopt } from "./cargar";
 
-// Modelos low poly generados con scripts/modelos.ts (glTF comprimido con meshopt).
-const MODELOS = ["/modelos/cueva.glb", "/modelos/portal.glb", "/modelos/estudio.glb"];
-const conMeshopt = (loader: GLTFLoader) => {
-  loader.setMeshoptDecoder(MeshoptDecoder);
-};
+// Cueva y portal: modelos generados con scripts/modelos.ts (glTF comprimido con meshopt).
+// El estudio se arma en Estudio.tsx con modelos low poly (ver CREDITOS.md) y carga aparte, sin frenar la primera pantalla.
+const MODELOS = ["/modelos/cueva.glb", "/modelos/portal.glb"];
 useLoader.preload(GLTFLoader, MODELOS, conMeshopt);
 
 // Ambiente según el punto del camino (u de 0 a 1): color de la niebla, hasta dónde se ve y cuánta luz general hay.
@@ -41,8 +40,9 @@ const AMBIENTES = [
   { u: 0.5, color: "#1a120d", cerca: 4, lejos: 30, luz: 0.3 },
   { u: 0.58, color: "#3a2616", cerca: 2, lejos: 22, luz: 0.5 },
   { u: 0.68, color: "#100d10", cerca: 4, lejos: 26, luz: 0.3 },
-  { u: 0.8, color: "#130f13", cerca: 7, lejos: 32, luz: 0.35 },
-  { u: 1, color: "#130f13", cerca: 7, lejos: 32, luz: 0.35 },
+  // Estudio: casi sin luz de relleno, para que manden las lámparas (más cálido y con contraste).
+  { u: 0.8, color: "#16100d", cerca: 8, lejos: 34, luz: 0.14 },
+  { u: 1, color: "#16100d", cerca: 8, lejos: 34, luz: 0.14 },
 ].map((a) => ({ ...a, c: new Color(a.color) }));
 
 function ambienteEn(u: number, color: Color) {
@@ -134,62 +134,41 @@ function dibujarProyectos(capturas: HTMLImageElement[]) {
   return lienzo;
 }
 
-// Los tres modelos. La pantalla del monitor muestra los proyectos.
+// Cueva y portal, y el estudio aparte. La pantalla del monitor muestra los proyectos.
 function Modelos({ liviano }: { liviano: boolean }) {
   const gltfs = useLoader(GLTFLoader, MODELOS, conMeshopt) as GLTF[];
   const capturas = useLoader(TextureLoader, projects.map((p) => images[p.image].src));
 
+  const textura = useMemo(() => {
+    const t = new CanvasTexture(dibujarProyectos(capturas.map((c) => c.image as HTMLImageElement)));
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }, [capturas]);
+  const pantalla = useMemo(() => new MeshBasicMaterial({ map: textura, toneMapped: false }), [textura]);
+
   useEffect(() => {
-    const textura = new CanvasTexture(dibujarProyectos(capturas.map((t) => t.image as HTMLImageElement)));
-    textura.colorSpace = SRGBColorSpace;
-    textura.anisotropy = 4;
     // Cuando termina de cargar la tipografía se vuelve a dibujar con Geist.
     let vigente = true;
     document.fonts?.load('600 46px "Geist Variable"').then(() => {
       if (!vigente) return;
-      textura.image = dibujarProyectos(capturas.map((t) => t.image as HTMLImageElement));
+      textura.image = dibujarProyectos(capturas.map((c) => c.image as HTMLImageElement));
       textura.needsUpdate = true;
-    });
-    for (const g of gltfs) {
-      g.scene.traverse((o) => {
-        if (o instanceof Mesh && o.name === "pantalla") {
-          o.material = new MeshBasicMaterial({ map: textura, toneMapped: false });
-        }
-      });
-    }
-    // Sombras solo en el estudio: es donde se notan y el costo queda acotado.
-    gltfs[2].scene.traverse((o) => {
-      if (o instanceof Mesh && o.name !== "pantalla") {
-        o.castShadow = true;
-        o.receiveShadow = true;
-      }
     });
     return () => {
       vigente = false;
       textura.dispose();
     };
-  }, [gltfs, capturas]);
+  }, [textura, capturas]);
 
   return (
     <>
       {gltfs.map((g, i) => (
         <primitive key={MODELOS[i]} object={g.scene} />
       ))}
-      {/* Luz de techo del estudio que proyecta sombras sobre el escritorio y el piso */}
-      <spotLight
-        position={[0.4, 3.6, -76.5]}
-        angle={0.75}
-        penumbra={0.7}
-        intensity={18}
-        distance={14}
-        color="#ffe2bd"
-        castShadow
-        shadow-mapSize={liviano ? [512, 512] : [1024, 1024]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
-      >
-        <object3D attach="target" position={[0, 0.9, -80]} />
-      </spotLight>
+      <Suspense fallback={null}>
+        <Estudio pantalla={pantalla} liviano={liviano} />
+      </Suspense>
     </>
   );
 }

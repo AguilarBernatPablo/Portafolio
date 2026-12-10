@@ -18,3 +18,6 @@ dist-ssr
 
 # Herramientas locales
 .taste-skill
+
+# Recursos 3D bajados por frontend/scripts/recursos.ts
+frontend/scripts/.cache
