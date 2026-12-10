@@ -1,21 +1,32 @@
-<<<<<<< HEAD
-# React + Vite
+# Portafolio · Pablo Aguilar Bernat
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Mi portafolio personal: quién soy, cómo trabajo, mis proyectos y con qué tecnologías trabajo.
 
-Currently, two official plugins are available:
+Es una sola página con scroll lento. Cada parte arranca con una imagen en una ventana chica que se abre hasta ocupar la pantalla mientras bajás, y la información aparece de a poco encima.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Estructura
 
-## React Compiler
+```
+frontend/   Sitio en React 19 + TypeScript + Vite + Tailwind CSS 4 (Lenis para el scroll suave)
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Todo el contenido (textos, proyectos, tecnologías) está en `frontend/src/data.ts`.
 
-## Expanding the Oxlint configuration
+## Cómo correrlo
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
-=======
-# Portafolio
-Somos Pablo Aguilar Bernat y Felipe Correa, analistas en sistemas especializados en desarrollo web y sistemas a medida para empresas y emprendedores. En este portafolio compartimos algunos de nuestros proyectos para que conozcas nuestra forma de trabajar, la calidad de nuestras soluciones y nuestra experiencia.
->>>>>>> a2a2ab632af9a4bdaa38debe51f6195e9432fd69
+```bash
+cd frontend
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # revisa tipos y arma dist/
+```
+
+## Publicar en Vercel
+
+Un proyecto de Vercel con Root Directory `frontend`. No necesita variables de entorno: el contacto es por mail, WhatsApp, LinkedIn y GitHub.
+
+## Ramas
+
+- `main`: lo publicado.
+- `develop`: integración.
+- `feature/*`: una rama por cambio.

@@ -1,0 +1,210 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --text-small: clamp(0.875rem, 0.84rem + 0.15vw, 0.9375rem);
+  --text-body: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lead: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+  --text-head: clamp(2.25rem, 1.2rem + 4.4vw, 5rem);
+  --text-giant: clamp(3.25rem, 0.6rem + 9.6vw, 10.5rem);
+
+  --radius-card: 28px;
+}
+
+/* Oscuro por defecto */
+:root {
+  color-scheme: dark;
+  --bg: #0b0b0d;
+  --surface: #141417;
+  --raised: #1e1e23;
+  --ink: #f2efe9;
+  --muted: #a3a2ab;
+  --accent: #ff7a2f;
+  --on-accent: #160b04;
+  --panel: rgb(11 11 13 / 0.82);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f1ec;
+  --surface: #e8e5de;
+  --raised: #ffffff;
+  --ink: #141416;
+  --muted: #5c5b63;
+  --accent: #e8611a;
+  --on-accent: #ffffff;
+  --panel: rgb(243 241 236 / 0.88);
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 400ms ease, color 400ms ease;
+}
+
+body {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+
+h1, h2, h3 {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+p { text-wrap: pretty; }
+
+a, button { touch-action: manipulation; }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+::selection { background: var(--accent); color: var(--on-accent); }
+
+[id] { scroll-margin-top: 80px; }
+
+/* Lenis: scroll lento */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ---------- Escenas: se entra en la imagen al bajar ----------
+   El script pone --p de 0 a 1 según cuánto se recorrió la escena.
+   Con movimiento reducido no hay zoom ni desplazamientos: solo cambia la opacidad. */
+.scene { --p: 0; position: relative; }
+.scene-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+
+.scene-frame {
+  /* --open va de 0 (ventana chica) a 1 (pantalla completa) en la primera mitad */
+  --open: clamp(0, var(--p) * 2.1, 1);
+  --closed: calc(1 - var(--open));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(
+    calc(var(--closed) * var(--t)) calc(var(--closed) * var(--r))
+    calc(var(--closed) * var(--b)) calc(var(--closed) * var(--l))
+    round calc(var(--closed) * 32px + 0px)
+  );
+  will-change: clip-path;
+  /* Dónde está la ventana antes de abrirse: celular primero */
+  --t: 40%; --r: 5%; --b: 6%; --l: 5%;
+}
+@media (min-width: 1024px) {
+  .scene-frame { --t: 30%; --r: 6%; --b: 8%; --l: 42%; }
+}
+/* Portada: la foto arranca abajo en el celular y a la derecha del nombre en pantallas grandes */
+.scene-hero .scene-frame { --t: 52%; --r: 6%; --b: 5%; --l: 6%; --sy: 20%; }
+@media (min-width: 1024px) {
+  .scene-hero .scene-frame { --t: 12%; --r: 5%; --b: 12%; --l: 60%; --sx: 27%; --sy: 0%; }
+}
+.scene-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(calc(1.02 + var(--p) * 0.14));
+  transform-origin: var(--focus, 50% 40%);
+  /* Mientras la ventana está chica, la foto se corre para que se vea lo importante */
+  translate: calc(var(--closed) * var(--sx, 0%)) calc(var(--closed) * var(--sy, 0%));
+  will-change: transform;
+}
+.scene-shade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: calc(clamp(0, (var(--p) - 0.45) * 3, 1) * var(--shade, 0.35));
+}
+
+/* Lo que se ve antes de entrar: se va cuando la ventana se abre */
+.scene-intro {
+  --k: clamp(0, 1 - var(--p) * 3.4, 1);
+  opacity: var(--k);
+  transform: translateY(calc((1 - var(--k)) * -40px));
+}
+
+/* Cada línea aparece en su momento (--at) */
+.scene-line {
+  --k: clamp(0, (var(--p) - var(--at, 0.5)) * 7, 1);
+  opacity: var(--k);
+  transform: translateY(calc((1 - var(--k)) * 28px));
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: var(--radius-card);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+/* El panel aparece recién cuando la imagen ya ocupa la pantalla */
+.scene .panel { opacity: clamp(0, (var(--p) - 0.47) * 10, 1); }
+
+/* Entradas de los bloques normales al hacer scroll */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+  .js [data-reveal].is-in { opacity: 1; transform: none; }
+}
+
+/* Botones redondos */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 160ms var(--ease), background-color 200ms ease, color 200ms ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn-accent { background: var(--accent); color: var(--on-accent); }
+.btn-accent:hover { background: var(--ink); color: var(--bg); }
+.btn-soft { background: var(--raised); color: var(--ink); }
+.btn-soft:hover { background: var(--accent); color: var(--on-accent); }
+
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 160ms ease, text-decoration-thickness 160ms ease;
+}
+.link:hover { text-decoration-thickness: 3px; text-decoration-color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { transition: none; }
+  /* Sin zoom: la ventana pasa de chica a completa de una vez */
+  .scene-frame { --open: clamp(0, (var(--p) - 0.3) * 1000, 1); }
+  .scene-frame img { transform: none; translate: none; }
+  .scene-intro, .scene-line { transform: none; }
+  .btn:active { transform: none; }
+}
