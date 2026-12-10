@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* Los colores salen de variables, así el modo claro y el oscuro comparten las mismas clases. */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -9,49 +8,49 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
-  --color-night: #07090d;
 
-  --font-display: "Young Serif", Georgia, serif;
-  --font-text: "Source Serif 4 Variable", Georgia, serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --text-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
-  --text-body: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
-  --text-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
-  --text-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+  --text-small: clamp(0.875rem, 0.84rem + 0.15vw, 0.9375rem);
+  --text-body: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lead: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+  --text-head: clamp(2.25rem, 1.2rem + 4.4vw, 5rem);
+  --text-giant: clamp(3.25rem, 0.6rem + 9.6vw, 10.5rem);
 
   --radius-card: 28px;
-  --radius-field: 16px;
 }
 
-/* Oscuro por defecto: tinta cálida sobre la noche del río, acento del atardecer. */
+/* Oscuro por defecto */
 :root {
   color-scheme: dark;
-  --bg: #0c0e13;
-  --surface: #141820;
-  --raised: #1d222d;
-  --ink: #ede8de;
-  --muted: #a3a9b6;
-  --accent: #f7941d;
-  --on-accent: #17110a;
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --bg: #0b0b0d;
+  --surface: #141417;
+  --raised: #1e1e23;
+  --ink: #f2efe9;
+  --muted: #a3a2ab;
+  --accent: #ff7a2f;
+  --on-accent: #160b04;
+  --panel: rgb(11 11 13 / 0.82);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f7f5f0;
-  --surface: #ece8df;
+  --bg: #f3f1ec;
+  --surface: #e8e5de;
   --raised: #ffffff;
-  --ink: #1f2b4d;
-  --muted: #5a6175;
-  --accent: #f7941d;
-  --on-accent: #1f2b4d;
+  --ink: #141416;
+  --muted: #5c5b63;
+  --accent: #e8611a;
+  --on-accent: #ffffff;
+  --panel: rgb(243 241 236 / 0.88);
 }
 
 html {
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-text);
-  -webkit-tap-highlight-color: transparent;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
   transition: background-color 400ms ease, color 400ms ease;
 }
 
@@ -59,14 +58,12 @@ body {
   margin: 0;
   font-size: var(--text-body);
   line-height: 1.55;
-  font-optical-sizing: auto;
 }
 
 h1, h2, h3 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 0.98;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
   text-wrap: balance;
 }
 
@@ -77,97 +74,135 @@ a, button { touch-action: manipulation; }
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
+  border-radius: 8px;
 }
 
 ::selection { background: var(--accent); color: var(--on-accent); }
 
-[id] { scroll-margin-top: 24px; }
+[id] { scroll-margin-top: 80px; }
 
-/* Lenis */
+/* Lenis: scroll lento */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
 
-/* Entrada de cada parte: solo se esconde si el script corre y si se permite movimiento */
+/* ---------- Escenas: se entra en la imagen al bajar ----------
+   El script pone --p de 0 a 1 según cuánto se recorrió la escena.
+   Con movimiento reducido no hay zoom ni desplazamientos: solo cambia la opacidad. */
+.scene { --p: 0; position: relative; }
+.scene-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+
+.scene-frame {
+  /* --open va de 0 (ventana chica) a 1 (pantalla completa) en la primera mitad */
+  --open: clamp(0, var(--p) * 2.1, 1);
+  --closed: calc(1 - var(--open));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(
+    calc(var(--closed) * var(--t)) calc(var(--closed) * var(--r))
+    calc(var(--closed) * var(--b)) calc(var(--closed) * var(--l))
+    round calc(var(--closed) * 32px + 0px)
+  );
+  will-change: clip-path;
+  /* Dónde está la ventana antes de abrirse: celular primero */
+  --t: 40%; --r: 5%; --b: 6%; --l: 5%;
+}
+@media (min-width: 1024px) {
+  .scene-frame { --t: 30%; --r: 6%; --b: 8%; --l: 42%; }
+}
+/* Portada: la foto arranca abajo en el celular y a la derecha del nombre en pantallas grandes */
+.scene-hero .scene-frame { --t: 52%; --r: 6%; --b: 5%; --l: 6%; --sy: 20%; }
+@media (min-width: 1024px) {
+  .scene-hero .scene-frame { --t: 12%; --r: 5%; --b: 12%; --l: 60%; --sx: 27%; --sy: 0%; }
+}
+.scene-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(calc(1.02 + var(--p) * 0.14));
+  transform-origin: var(--focus, 50% 40%);
+  /* Mientras la ventana está chica, la foto se corre para que se vea lo importante */
+  translate: calc(var(--closed) * var(--sx, 0%)) calc(var(--closed) * var(--sy, 0%));
+  will-change: transform;
+}
+.scene-shade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: calc(clamp(0, (var(--p) - 0.45) * 3, 1) * var(--shade, 0.35));
+}
+
+/* Lo que se ve antes de entrar: se va cuando la ventana se abre */
+.scene-intro {
+  --k: clamp(0, 1 - var(--p) * 3.4, 1);
+  opacity: var(--k);
+  transform: translateY(calc((1 - var(--k)) * -40px));
+}
+
+/* Cada línea aparece en su momento (--at) */
+.scene-line {
+  --k: clamp(0, (var(--p) - var(--at, 0.5)) * 7, 1);
+  opacity: var(--k);
+  transform: translateY(calc((1 - var(--k)) * 28px));
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: var(--radius-card);
+}
+/* El panel aparece recién cuando la imagen ya ocupa la pantalla */
+.scene .panel { opacity: clamp(0, (var(--p) - 0.47) * 10, 1); }
+
+/* Entradas de los bloques normales al hacer scroll */
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] {
     opacity: 0;
     transform: translateY(28px);
-    transition:
-      opacity 0.9s var(--ease-out),
-      transform 0.9s var(--ease-out);
+    transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
     transition-delay: calc(var(--i, 0) * 80ms);
   }
-  .js [data-reveal].is-in {
-    opacity: 1;
-    transform: none;
-  }
+  .js [data-reveal].is-in { opacity: 1; transform: none; }
 }
 
-/* Las escenas del ventanal cambian como la luz; la foto activa se acerca muy despacio */
-.scene {
-  opacity: 0;
-  transition: opacity 1.6s ease;
-}
-.scene.is-active { opacity: 1; }
-.scene img.photo {
-  transform: scale(1.08);
-  transition: transform 9s var(--ease-out);
-}
-.scene.is-active img.photo { transform: scale(1); }
-
-/* Botones: redondos */
+/* Botones redondos */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 10px;
   min-height: 50px;
-  padding: 0 26px;
+  padding: 0 24px;
   border: 0;
   border-radius: 999px;
-  font-family: var(--font-text);
+  font: inherit;
   font-weight: 600;
-  font-size: var(--text-body);
   text-decoration: none;
   cursor: pointer;
-  transition: transform 160ms var(--ease-out), background-color 200ms ease, color 200ms ease;
+  transition: transform 160ms var(--ease), background-color 200ms ease, color 200ms ease;
 }
 .btn:active { transform: scale(0.97); }
-.btn:disabled { opacity: 0.6; cursor: progress; }
 .btn-accent { background: var(--accent); color: var(--on-accent); }
 .btn-accent:hover { background: var(--ink); color: var(--bg); }
-.btn-ghost { background: var(--raised); color: var(--ink); }
-.btn-ghost:hover { background: var(--accent); color: var(--on-accent); }
+.btn-soft { background: var(--raised); color: var(--ink); }
+.btn-soft:hover { background: var(--accent); color: var(--on-accent); }
 
 .link {
-  color: var(--ink);
+  color: inherit;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
-  transition: text-decoration-thickness 160ms ease, text-decoration-color 160ms ease;
+  transition: text-decoration-color 160ms ease, text-decoration-thickness 160ms ease;
 }
 .link:hover { text-decoration-thickness: 3px; text-decoration-color: var(--accent); }
 
-.leader {
-  flex: 1;
-  min-width: 24px;
-  height: 4px;
-  margin: 0 10px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='4'%3E%3Ccircle cx='2' cy='2' r='1.6' fill='%23a3a9b6'/%3E%3C/svg%3E");
-  background-size: 9px 4px;
-  background-repeat: repeat-x;
-}
-
-/* Cambio de página */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 600ms;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html { transition: none; }
-  .scene { transition: none; }
-  .scene img.photo, .scene.is-active img.photo { transform: none; transition: none; }
+  /* Sin zoom: la ventana pasa de chica a completa de una vez */
+  .scene-frame { --open: clamp(0, (var(--p) - 0.3) * 1000, 1); }
+  .scene-frame img { transform: none; translate: none; }
+  .scene-intro, .scene-line { transform: none; }
   .btn:active { transform: none; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
