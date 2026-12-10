@@ -3,6 +3,16 @@ import { images, type Project } from "../data";
 
 const d = (i: number) => ({ "--i": i }) as CSSProperties;
 
+// Etiqueta con el estado real del proyecto: punto verde si está online, ámbar si está en desarrollo.
+export function EstadoProyecto({ status }: { status: Project["status"] }) {
+  return (
+    <p className="m-0 inline-flex items-center gap-2 rounded-full bg-raised px-3 py-1 text-small font-semibold">
+      <span aria-hidden="true" className={`h-2 w-2 rounded-full ${status.tone === "online" ? "bg-[#22c55e]" : "bg-[#f59e0b]"}`} />
+      {status.label}
+    </p>
+  );
+}
+
 export default function ProjectCard({ p }: { p: Project }) {
   const shot = images[p.image];
   return (
@@ -14,7 +24,8 @@ export default function ProjectCard({ p }: { p: Project }) {
         </figure>
 
         <div className="px-2 pb-2 sm:px-3 lg:col-span-5 lg:py-4 lg:pr-6">
-          <h3 id={`${p.id}-titulo`} className="m-0 text-[clamp(1.75rem,1.3rem+1.6vw,2.5rem)]">{p.name}</h3>
+          <EstadoProyecto status={p.status} />
+          <h3 id={`${p.id}-titulo`} className="m-0 mt-4 text-[clamp(1.75rem,1.3rem+1.6vw,2.5rem)]">{p.name}</h3>
           <p className="mt-2 text-small text-muted">{p.kind} · {p.dates}</p>
           <p className="mt-5 text-body leading-relaxed">{p.summary}</p>
 

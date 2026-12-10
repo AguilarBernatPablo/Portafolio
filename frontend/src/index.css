@@ -137,3 +137,12 @@ summary { list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
 details[open] .chevron { transform: rotate(180deg); }
 .chevron { transition: transform 200ms var(--ease); }
+
+/* Paneles de texto sobre la escena 3D: fondo casi opaco para que el texto se lea en los dos modos */
+.panel {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  color: var(--ink);
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  backdrop-filter: blur(10px);
+}

@@ -1,7 +1,11 @@
 import { useEffect, type CSSProperties } from "react";
 import Nav from "./components/Nav";
 import ProjectCard from "./components/ProjectCard";
-import { images, me, projects, stack, sunsetCredit, workflow } from "./data";
+import Contacto from "./components/Contacto";
+import Footer from "./components/Footer";
+import AvisoRecorrido from "./components/AvisoRecorrido";
+import type { Version } from "./components/SelectorVersion";
+import { heroTags, images, me, projects, stack, sunsetCredit, workflow } from "./data";
 import { observeReveals } from "./lib/motion";
 
 const d = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -17,7 +21,7 @@ function SectionTitle({ id, children, lead }: { id: string; children: React.Reac
   );
 }
 
-export default function SitioSimple({ onVer3D }: { onVer3D?: () => void }) {
+export default function SitioSimple({ version }: { version: Version }) {
   useEffect(() => observeReveals(), []);
 
   const photo = images.pablo;
@@ -28,7 +32,8 @@ export default function SitioSimple({ onVer3D }: { onVer3D?: () => void }) {
       <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-accent focus:px-5 focus:py-3 focus:text-on-accent">
         Saltar al contenido
       </a>
-      <Nav onVer3D={onVer3D} />
+      <Nav version={version} />
+      {version.puede3D && <AvisoRecorrido onEntrar={() => version.cambiar("3d")} />}
 
       <main id="contenido">
         <section id="inicio" aria-labelledby="titulo" className={`${wrap} pb-10 pt-28 lg:pb-16 lg:pt-36`}>
@@ -50,10 +55,30 @@ export default function SitioSimple({ onVer3D }: { onVer3D?: () => void }) {
                   <span className="sr-only">(se abre en otra pestaña)</span>
                 </a>
               </div>
+              {version.puede3D && (
+                <button
+                  type="button"
+                  onClick={() => version.cambiar("3d")}
+                  className="link mt-6 inline-flex min-h-11 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-body text-muted hover:text-ink"
+                >
+                  ¿Lo querés ver como recorrido 3D? <span className="font-semibold text-accent-ink">Entrar →</span>
+                </button>
+              )}
             </div>
-            <figure className="m-0 w-[min(64vw,260px)] lg:col-span-4 lg:col-start-9 lg:w-full lg:max-w-[380px] lg:justify-self-end">
-              <img src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} fetchPriority="high" decoding="async" className="block h-auto w-full rounded-[var(--radius-card)] bg-surface" />
-            </figure>
+            <div className="lg:col-span-4 lg:col-start-9 lg:justify-self-end">
+              <figure className="m-0 w-[min(64vw,260px)] lg:w-full lg:max-w-[380px]">
+                <img src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} fetchPriority="high" decoding="async" className="block h-auto w-full rounded-[var(--radius-card)] bg-surface" />
+              </figure>
+              <ul aria-label="Qué hago" className="m-0 mt-4 flex max-w-[380px] list-none flex-wrap gap-2 p-0">
+                {heroTags.map((t) => (
+                  <li key={t.href}>
+                    <a href={t.href} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-raised px-4 text-small font-semibold text-ink no-underline shadow-[inset_0_0_0_1px_var(--line)] transition-colors duration-200 hover:bg-accent hover:text-on-accent">
+                      {t.label} <span aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
@@ -95,9 +120,13 @@ export default function SitioSimple({ onVer3D }: { onVer3D?: () => void }) {
           <ol className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
             {workflow.map((s, i) => (
               <li key={s.title} className="rounded-[22px] bg-surface p-6" data-reveal style={d(i)}>
-                <span className="text-small font-semibold text-accent-ink">0{i + 1}</span>
+                <span className="text-small font-semibold text-accent-ink">Etapa 0{i + 1}</span>
                 <h3 className="mt-3 text-lead leading-tight tracking-tight">{s.title}</h3>
                 <p className="mt-2 text-body text-muted">{s.text}</p>
+                <h4 className="mb-0 mt-5 text-small font-semibold uppercase tracking-[0.08em] text-muted">Herramientas</h4>
+                <ul className="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0">
+                  {s.tools.map((t) => <li key={t} className="rounded-full bg-raised px-3 py-1 text-small">{t}</li>)}
+                </ul>
               </li>
             ))}
           </ol>
@@ -119,37 +148,10 @@ export default function SitioSimple({ onVer3D }: { onVer3D?: () => void }) {
           </dl>
         </section>
 
-        <section id="contacto" aria-labelledby="contacto-titulo" className="px-3 pb-3 pt-6 lg:pt-8">
-          <div className="rounded-[var(--radius-card)] bg-surface">
-            <div className={`${wrap} py-14 lg:py-20`}>
-              <div className="grid gap-10 lg:grid-cols-12">
-                <div className="lg:col-span-7">
-                  <h2 id="contacto-titulo" className="m-0 text-head" data-reveal>Contacto</h2>
-                  <p className="mt-5 max-w-[40ch] text-lead leading-snug" data-reveal style={d(1)}>
-                    Busco mi primera experiencia en un equipo donde pueda construir con IA y seguir aprendiendo. Escribime y te respondo.
-                  </p>
-                  <div className="mt-8 flex flex-wrap gap-3" data-reveal style={d(2)}>
-                    <a className="btn btn-accent" href={`mailto:${me.email}`}>Escribime un mail</a>
-                    <a className="btn btn-soft" href={me.whatsapp} {...newTab}>WhatsApp</a>
-                    <a className="btn btn-soft" href={me.linkedin} {...newTab}>LinkedIn</a>
-                    <a className="btn btn-soft" href={me.github} {...newTab}>GitHub</a>
-                  </div>
-                </div>
-                <dl className="m-0 space-y-4 text-body lg:col-span-4 lg:col-start-9 lg:self-end" data-reveal style={d(3)}>
-                  <div><dt className="text-small text-muted">Mail</dt><dd className="m-0"><a className="link break-all" href={`mailto:${me.email}`}>{me.email}</a></dd></div>
-                  <div><dt className="text-small text-muted">Teléfono y WhatsApp</dt><dd className="m-0"><a className="link" href={me.phoneHref}>{me.phoneLabel}</a></dd></div>
-                  <div><dt className="text-small text-muted">Dónde</dt><dd className="m-0">{me.place}</dd></div>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </section>
+        <Contacto />
       </main>
 
-      <footer className={`${wrap} flex flex-wrap justify-between gap-2 py-8 text-small text-muted`}>
-        <p className="m-0">© {new Date().getFullYear()} {me.name}</p>
-        <a href="#inicio" className="link">Volver arriba</a>
-      </footer>
+      <Footer version={version} showCredits={false} />
     </>
   );
 }
