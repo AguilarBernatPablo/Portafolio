@@ -289,7 +289,45 @@ function LineaCamino() {
   return <primitive object={linea} />;
 }
 
-export default function Escena({ avance, debug, liviano, onListo }: { avance: Avance; debug: boolean; liviano: boolean; onListo: () => void }) {
+/**
+ * Mide los fps reales un rato después de cargar: si la placa de video no llega a 40, pide el modo liviano.
+ * Se mide una sola vez (y no en el liviano) para no ir y venir entre modos.
+ */
+function Medidor({ liviano, onLento }: { liviano: boolean; onLento: () => void }) {
+  const estado = useRef({ cuadros: 0, inicio: 0, hecho: false });
+  // ?fps muestra un contador abajo a la izquierda (para medir en cada equipo).
+  const contador = useMemo(() => {
+    if (!new URLSearchParams(location.search).has("fps")) return null;
+    const el = document.createElement("output");
+    el.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99;padding:4px 8px;border-radius:6px;background:#000c;color:#fff;font:600 13px/1 system-ui";
+    document.body.append(el);
+    return { el, n: 0, t: performance.now() };
+  }, []);
+  useEffect(() => () => contador?.el.remove(), [contador]);
+  useFrame(() => {
+    if (contador) {
+      contador.n++;
+      const ahora = performance.now();
+      if (ahora - contador.t > 1000) {
+        contador.el.textContent = `${Math.round((contador.n * 1000) / (ahora - contador.t))} fps${liviano ? " · liviano" : ""}`;
+        contador.n = 0;
+        contador.t = ahora;
+      }
+    }
+    const e = estado.current;
+    if (liviano || e.hecho) return;
+    e.cuadros++;
+    if (e.cuadros === 30) e.inicio = performance.now(); // los primeros cuadros compilan shaders: no cuentan
+    if (e.cuadros === 150) {
+      e.hecho = true;
+      const fps = 120 / ((performance.now() - e.inicio) / 1000);
+      if (fps < 40) onLento();
+    }
+  });
+  return null;
+}
+
+export default function Escena({ avance, debug, liviano, onListo, onLento }: { avance: Avance; debug: boolean; liviano: boolean; onListo: () => void; onLento: () => void }) {
   // Se llama cuando los modelos ya cargaron (el Suspense de afuera dejó de esperar).
   useEffect(() => {
     const f = requestAnimationFrame(onListo);
@@ -311,6 +349,7 @@ export default function Escena({ avance, debug, liviano, onListo }: { avance: Av
       <Polvo />
       {debug && <LineaCamino />}
       <Efectos liviano={liviano} />
+      <Medidor liviano={liviano} onLento={onLento} />
     </>
   );
 }
