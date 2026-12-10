@@ -25,6 +25,30 @@ export const me = {
   github: "https://github.com/AguilarBernatPablo",
 };
 
+// Textos que usan las dos versiones del sitio (la simple y el recorrido 3D).
+export const intro = {
+  short: "Estudiante avanzado de Analista en Sistemas. Hago páginas y aplicaciones web con IA.",
+  hello: "Hola, soy Pablo.",
+  lines: [
+    "Estudio Analista en Sistemas y me faltan 4 finales para recibirme.",
+    "Hago páginas y aplicaciones web apoyándome en IA.",
+    "Y busco mi primera experiencia en un equipo.",
+  ],
+};
+
+export const origin = {
+  title: "De Entre Ríos",
+  lines: [
+    "Vivo en Oro Verde, Entre Ríos, al lado de Paraná y del río.",
+    "Estudio Analista en Sistemas en la Universidad Adventista del Plata, en Libertador San Martín.",
+    "Empecé en 2023 y estoy terminando la carrera.",
+  ],
+};
+
+export const workflowLead = "Construyo con IA, pero cada cambio pasa por mí antes de llegar a producción.";
+export const projectsLead = "Dos proyectos reales y online: uno para un cliente y uno propio.";
+export const contactLead = "Busco mi primera experiencia en un equipo donde pueda construir con IA y seguir aprendiendo.";
+
 export const images = {
   pablo: { src: pablo, width: 1086, height: 1448, alt: "Retrato de Pablo Aguilar Bernat con remera negra" },
   atardecer: { src: atardecer, width: 960, height: 1280, alt: "Atardecer sobre el río Paraná desde la costanera de Paraná, Entre Ríos" },

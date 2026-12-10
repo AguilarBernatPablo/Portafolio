@@ -1,7 +1,7 @@
 import { me } from "../data";
 import { useTheme } from "../lib/theme";
 
-function ThemeToggle() {
+export function ThemeToggle() {
   const { theme, toggle } = useTheme();
   const dark = theme === "dark";
   return (
@@ -33,7 +33,7 @@ const links = [
   { href: "#contacto", label: "Contacto", wide: false },
 ];
 
-export default function Nav() {
+export default function Nav({ onVer3D }: { onVer3D?: () => void }) {
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3">
       <nav aria-label="Principal" className="mx-auto flex max-w-[1400px] items-center gap-4 rounded-full bg-bg/90 py-2 pl-5 pr-2">
@@ -47,6 +47,11 @@ export default function Nav() {
             </li>
           ))}
         </ul>
+        {onVer3D && (
+          <button type="button" onClick={onVer3D} className="hidden cursor-pointer rounded-full bg-raised px-4 py-2 text-small text-ink transition-colors duration-200 hover:bg-accent hover:text-on-accent sm:block">
+            Ver recorrido 3D
+          </button>
+        )}
         <ThemeToggle />
       </nav>
     </header>

@@ -22,6 +22,7 @@ export function startMotion() {
   if (!reducedMotion()) {
     lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.8, smoothWheel: true });
     lenis.on("scroll", updateScenes);
+    if (import.meta.env.DEV) (window as unknown as { __lenis: Lenis }).__lenis = lenis;
     const raf = (t: number) => {
       lenis!.raf(t);
       frame = requestAnimationFrame(raf);
@@ -41,7 +42,9 @@ export function startMotion() {
     const target = document.querySelector(a.getAttribute("href")!);
     if (!target) return;
     e.preventDefault();
-    lenis.scrollTo(target as HTMLElement, { offset: -72, duration: 2.2 });
+    // Posición absoluta: no depende de que Lenis sepa dónde quedó el scroll (por ejemplo, al recargar).
+    const y = (target as HTMLElement).getBoundingClientRect().top + window.scrollY - 72;
+    lenis.scrollTo(y, { duration: 2.2 });
     history.replaceState(null, "", a.getAttribute("href"));
   };
   document.addEventListener("click", onClick);
