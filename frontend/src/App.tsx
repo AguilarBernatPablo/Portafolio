@@ -124,9 +124,7 @@ export default function App() {
             <article key={p.id} aria-labelledby={`${p.id}-titulo`}>
               <Scene
                 image={p.image}
-                fit={p.image === "levoLogo" ? "contain" : "cover"}
-                backdrop={p.image === "levoLogo" ? "#000" : undefined}
-                focus="35% 45%"
+                focus={p.id === "levo" ? "70% 50%" : "35% 45%"}
                 shade={0.3}
                 intro={
                   <div className={`${wrap} pt-24 lg:pt-28`}>

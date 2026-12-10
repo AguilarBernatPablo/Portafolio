@@ -43,6 +43,18 @@ export default function ProjectDetails({ p }: { p: Project }) {
         ))}
       </ul>
 
+      {p.screens && (
+        <ul className="m-0 mt-16 flex list-none gap-4 overflow-x-auto p-0 pb-2 lg:grid lg:grid-cols-6 lg:overflow-visible">
+          {p.screens.map((k, i) => {
+            const s = images[k];
+            return (
+              <li key={k} className="w-[46%] shrink-0 sm:w-[30%] lg:w-auto" data-reveal style={d(i)}>
+                <img src={s.src} width={s.width} height={s.height} alt={s.alt} loading="lazy" className="block h-auto w-full rounded-[22px] bg-surface" />
+              </li>
+            );
+          })}
+        </ul>
+      )}
       {second && (
         <figure className="mt-16 overflow-hidden rounded-[var(--radius-card)] bg-surface" data-reveal>
           <img src={second.src} width={second.width} height={second.height} alt={second.alt} loading="lazy" className="block h-auto w-full" />
