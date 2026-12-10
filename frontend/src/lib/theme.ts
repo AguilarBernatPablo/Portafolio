@@ -11,7 +11,7 @@ export function useTheme() {
   const toggle = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0b0b0d" : "#f3f1ec");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0b0a10" : "#f4f2f8");
     try {
       localStorage.setItem("tema", next);
     } catch {
