@@ -170,8 +170,12 @@ export default function Recorrido({ version }: { version: Version }) {
   const lectura = useRef<HTMLParagraphElement>(null);
   const avance = useMemo<Avance>(() => ({ p: 0, z: 0 }), []);
   const debug = useMemo(() => new URLSearchParams(location.search).has("debug"), []);
-  // Pantallas chicas o equipos con pocos núcleos: efectos y sombras más livianos.
-  const liviano = useMemo(() => matchMedia("(max-width: 767px)").matches || (navigator.hardwareConcurrency ?? 8) <= 4, []);
+  // Pantallas chicas o equipos con pocos núcleos: efectos y sombras más livianos (?liviano lo fuerza para probar).
+  // Si igual la placa de video no llega a 40 fps, Escena avisa y se pasa al modo liviano en el momento.
+  const [liviano, setLiviano] = useState(
+    () => matchMedia("(max-width: 767px)").matches || (navigator.hardwareConcurrency ?? 8) <= 4 || new URLSearchParams(location.search).has("liviano"),
+  );
+  const alIrLento = useCallback(() => setLiviano(true), []);
   const [listo, setListo] = useState(false);
   const [progreso, setProgreso] = useState(0);
   const alCargar = useCallback(() => setListo(true), []);
@@ -304,14 +308,14 @@ export default function Recorrido({ version }: { version: Version }) {
           <div className="sticky top-0 h-svh overflow-hidden">
             <Canvas
               className="!absolute inset-0"
-              dpr={liviano ? [1, 1.5] : [1, 1.75]}
+              dpr={liviano ? 1 : [1, 1.75]}
               shadows="percentage"
               camera={{ fov: 55, near: 0.05, far: 200, position: [0, 2.4, 32] }}
               gl={{ antialias: false, powerPreference: "high-performance" }}
               aria-hidden="true"
             >
               <Suspense fallback={null}>
-                <Escena avance={avance} debug={debug} liviano={liviano} onListo={alCargar} />
+                <Escena avance={avance} debug={debug} liviano={liviano} onListo={alCargar} onLento={alIrLento} />
               </Suspense>
             </Canvas>
 

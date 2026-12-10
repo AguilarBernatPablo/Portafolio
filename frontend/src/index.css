@@ -30,9 +30,10 @@
   --line: #2a2a30;
   --ink: #f2efe9;
   --muted: #a3a2ab;
-  --accent: #ff7a2f;
-  --on-accent: #160b04;
-  --accent-ink: #ff7a2f;
+  /* Violeta, como las luces del recorrido. Blanco sobre el violeta: 5.7:1; violeta claro sobre el fondo: 8.6:1 */
+  --accent: #7c3aed;
+  --on-accent: #ffffff;
+  --accent-ink: #b69cff;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -44,11 +45,11 @@
   --line: #d6d2c9;
   --ink: #141416;
   --muted: #55545c;
-  --accent: #e8611a;
-  /* Texto oscuro sobre el naranja: el blanco no llegaba al contraste mínimo */
-  --on-accent: #160b04;
-  /* Naranja más oscuro para texto chico sobre fondo claro */
-  --accent-ink: #a63f0a;
+  /* Blanco sobre el violeta: 7.1:1 */
+  --accent: #6d28d9;
+  --on-accent: #ffffff;
+  /* Violeta más oscuro para texto chico sobre fondo claro: 8:1 */
+  --accent-ink: #5b21b6;
 }
 
 html {

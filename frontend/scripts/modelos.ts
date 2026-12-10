@@ -200,10 +200,11 @@ class Modelo {
 // ---------- paleta ----------
 
 const C = {
-  roca: "#4a4750",
-  rocaClara: "#6a6570",
+  // Rocas violáceas, como las referencias (la luz violeta de los cristales las termina de teñir).
+  roca: "#3f3a5c",
+  rocaClara: "#5a5280",
   tierra: "#2c2a2a",
-  pasto: "#25302c",
+  pasto: "#1f2631",
   camino: "#4a4038",
   pino: "#1f3836",
   pinoClaro: "#2a4a44",
@@ -254,10 +255,7 @@ function cueva() {
   }
   m.add("terreno", t, { color: C.pasto, variacion: 0.25 });
 
-  // Camino de tierra hasta la boca.
-  for (let z = 1; z < 30; z += 2) {
-    m.add("terreno", new BoxGeometry(2.4, 0.05, 2.1), { color: C.camino, p: [ruido(z, 1, 1, 1) * 0.6, -0.01, z], r: [0, ruido(z, 2, 2, 2) * 0.3, 0], variacion: 0.3 });
-  }
+  // El camino ahora es una pasarela de tablas sobre agua (src/recorrido/Cueva.tsx).
 
   // Túnel: un tubo rugoso visto desde adentro, con piso plano.
   const tubo = new TubeGeometry(ejeTunel, 90, RADIO_TUNEL, 9, false);
@@ -315,26 +313,7 @@ function cueva() {
     m.add("roca", new DodecahedronGeometry(1, 0), { color: C.rocaClara, p: [x, r * 0.4, z], s: [r, r * 0.7, r], r: [rnd(), rnd() * 3, rnd()], variacion: 0.2 });
   }
 
-  // Cristales que brillan en las paredes del túnel.
-  const cristales = [0.14, 0.27, 0.4, 0.53, 0.66, 0.8, 0.92];
-  cristales.forEach((u, i) => {
-    const c = ejeTunel.getPointAt(u);
-    const tg = ejeTunel.getTangentAt(u);
-    const costado = new Vector3(-tg.z, 0, tg.x).normalize().multiplyScalar(i % 2 ? 1 : -1);
-    const base = c.clone().addScaledVector(costado, 2.2);
-    const color = i === 3 ? C.frio : i % 2 ? C.ambar : C.acento;
-    const grupo = `cristal-${color.slice(1)}`;
-    for (let k = 0; k < 5; k++) {
-      const h = 0.5 + rnd() * 0.9;
-      m.add(
-        grupo,
-        new OctahedronGeometry(1, 0),
-        { color, p: [base.x + (rnd() - 0.5) * 0.7, 0.15 + h * 0.4, base.z + (rnd() - 0.5) * 0.9], s: [0.14, h, 0.14], r: [(rnd() - 0.5) * 0.7, rnd() * 3, (rnd() - 0.5) * 0.7 + costado.x * -0.4], variacion: 0.1 },
-        { color, fuerza: 3 },
-      );
-    }
-    if (i % 2 === 0) m.luz({ nombre: `luz-cristal-${i}`, p: [base.x - costado.x * 0.6, 1.0, base.z], color, intensidad: 6, alcance: 11 });
-  });
+  // Cristales, faroles, helechos y sus luces: en src/recorrido/Cueva.tsx con modelos de Poly Pizza.
 
   return m.guardar("cueva");
 }
@@ -357,152 +336,17 @@ function portal() {
     }
   }
 
-  // Arco de piedra clara.
-  const N = 18;
-  for (let i = 0; i < N; i++) {
-    const a = (i / N) * Math.PI * 2;
-    const y = CY + Math.sin(a) * 2.85;
-    if (y < 0.2) continue;
-    m.add("piedra", new BoxGeometry(1.05, 0.7, 1.1), { color: C.piedra, p: [Math.cos(a) * 2.85, y, Z], r: [0, 0, a + Math.PI / 2], rugosidad: 0.06, variacion: 0.15 });
-  }
-  // Borde que brilla.
-  m.add("borde", new TorusGeometry(2.42, 0.07, 6, 40), { color: C.ambar, p: [0, CY, Z + 0.1] }, { color: C.ambar, fuerza: 6 });
-  // Escalón.
-  m.add("piedra", new BoxGeometry(5, 0.25, 1.8), { color: C.piedra, p: [0, 0.12, Z + 0.4], variacion: 0.1 });
+  // Marco, hojas y luces de la puerta: en src/recorrido/Puerta.tsx.
 
   // Pasillo del otro lado, hasta la puerta del estudio.
   const pasillo = new CatmullRomCurve3([new Vector3(0, 2.3, Z - 0.3), new Vector3(0, 2.3, -57), new Vector3(0, 2.3, -63.4)]);
   m.add("roca", new TubeGeometry(pasillo, 14, 3, 9, false), { color: C.roca, rugosidad: 0.5, adentro: true, piso: 0, variacion: 0.3 });
 
-  m.luz({ nombre: "luz-portal-frente", p: [0, CY, Z + 2.5], color: C.ambar, intensidad: 40, alcance: 22 });
-  m.luz({ nombre: "luz-portal-atras", p: [0, CY, Z - 3], color: "#ffd6a8", intensidad: 22, alcance: 16 });
   return m.guardar("portal");
 }
 
-// ---------- 3 · estudio ----------
-
-function estudio() {
-  const m = new Modelo();
-  const rnd = azar(37);
-  const OZ = -72; // todo se arma en coordenadas del cuarto y se corre a su lugar
-  const P = (x: number, y: number, z: number): V3 => [x, y, z + OZ];
-  const caja = (grupo: string, s: V3, p: V3, color: string, r: V3 = [0, 0, 0], variacion = 0.08) =>
-    m.add(grupo, new BoxGeometry(...s), { color, p: P(...p), r, variacion });
-
-  // Cuarto: x de -6 a 6, z de 9 a -11, 3.8 de alto. Puerta en la pared de adelante.
-  for (let i = 0; i < 12; i++) caja("cuarto", [0.98, 0.1, 20], [-5.5 + i, -0.05, -1], i % 2 ? C.piso1 : C.piso2, [0, 0, 0], 0.18);
-  caja("cuarto", [12, 0.1, 20], [0, 3.85, -1], C.techo);
-  caja("cuarto", [0.2, 3.8, 20], [-6, 1.9, -1], C.pared);
-  caja("cuarto", [0.2, 3.8, 20], [6, 1.9, -1], C.pared);
-  caja("cuarto", [12, 3.8, 0.2], [0, 1.9, -11], C.pared);
-  caja("cuarto", [4.6, 3.8, 0.2], [-3.7, 1.9, 9], C.pared);
-  caja("cuarto", [4.6, 3.8, 0.2], [3.7, 1.9, 9], C.pared);
-  caja("cuarto", [2.8, 0.8, 0.2], [0, 3.4, 9], C.pared);
-  // Marco de la puerta y zócalos.
-  caja("cuarto", [0.15, 3, 0.35], [-1.45, 1.5, 9], C.maderaOscura);
-  caja("cuarto", [0.15, 3, 0.35], [1.45, 1.5, 9], C.maderaOscura);
-  caja("cuarto", [3.05, 0.15, 0.35], [0, 3.05, 9], C.maderaOscura);
-  caja("cuarto", [0.05, 0.14, 20], [-5.88, 0.07, -1], C.maderaOscura);
-  caja("cuarto", [0.05, 0.14, 20], [5.88, 0.07, -1], C.maderaOscura);
-  caja("cuarto", [12, 0.14, 0.05], [0, 0.07, -10.88], C.maderaOscura);
-
-  // Ventana en la pared izquierda, con la noche afuera.
-  m.add("ventana", new BoxGeometry(0.04, 1.6, 2.8), { color: "#203152", p: P(-5.88, 2.05, -4) }, { color: "#203152", fuerza: 1.2 });
-  caja("cuarto", [0.12, 0.1, 3], [-5.84, 2.9, -4], C.maderaOscura);
-  caja("cuarto", [0.12, 0.1, 3], [-5.84, 1.2, -4], C.maderaOscura);
-  caja("cuarto", [0.12, 1.8, 0.1], [-5.84, 2.05, -5.45], C.maderaOscura);
-  caja("cuarto", [0.12, 1.8, 0.1], [-5.84, 2.05, -2.55], C.maderaOscura);
-  caja("cuarto", [0.1, 1.7, 0.06], [-5.84, 2.05, -4], C.maderaOscura);
-  caja("cuarto", [0.1, 0.06, 2.8], [-5.84, 2.05, -4], C.maderaOscura);
-
-  // Alfombra y escritorio.
-  caja("cuarto", [3.6, 0.02, 2.6], [0, 0.01, -7.2], C.alfombra, [0, 0, 0], 0.05);
-  caja("cuarto", [2.7, 0.07, 1.15], [0, 0.92, -8.15], C.madera);
-  for (const x of [-1.28, 1.28]) for (const z of [-7.65, -8.65]) caja("cuarto", [0.07, 0.9, 0.07], [x, 0.45, z], C.maderaOscura);
-  caja("cuarto", [0.55, 0.7, 0.95], [0.95, 0.5, -8.15], C.maderaOscura);
-  caja("cuarto", [0.45, 0.02, 0.02], [0.95, 0.65, -7.66], C.oscuro);
-
-  // Monitor: marco, pie y la pantalla (con UV para mostrar una imagen).
-  caja("cuarto", [1.32, 0.82, 0.05], [0, 1.33, -8.34], C.oscuro, [0, 0, 0], 0.02);
-  caja("cuarto", [0.09, 0.32, 0.06], [0, 1.0, -8.4], C.oscuro);
-  caja("cuarto", [0.42, 0.02, 0.24], [0, 0.965, -8.36], C.oscuro);
-  m.add("pantalla", new PlaneGeometry(1.2, 0.75), { color: "#ffffff", p: P(0, 1.33, -8.31), conUV: true, variacion: 0 });
-
-  // Teclado, mouse, taza, libros y planta en el escritorio.
-  caja("cuarto", [0.78, 0.03, 0.24], [-0.05, 0.97, -7.82], "#2b2b31");
-  caja("cuarto", [0.07, 0.03, 0.11], [0.55, 0.97, -7.82], "#2b2b31");
-  m.add("cuarto", new CylinderGeometry(0.05, 0.045, 0.11, 8), { color: C.acento, p: P(-0.75, 1.01, -7.85) });
-  [["#3d5a6c", 0.05], ["#c49a3a", 0.09], ["#8c3b2f", 0.13]].forEach(([c, y], k) =>
-    caja("cuarto", [0.32, 0.04, 0.22], [-1.0, 0.94 + (y as number), -8.45], c as string, [0, k * 0.2, 0]));
-  m.add("cuarto", new CylinderGeometry(0.08, 0.065, 0.14, 7), { color: "#9a5b3c", p: P(-1.15, 1.03, -8.0) });
-  for (let k = 0; k < 6; k++) {
-    m.add("cuarto", new OctahedronGeometry(1, 0), { color: C.hoja, p: P(-1.15 + (rnd() - 0.5) * 0.12, 1.16 + rnd() * 0.1, -8.0 + (rnd() - 0.5) * 0.12), s: [0.03, 0.14, 0.07], r: [(rnd() - 0.5) * 1.4, rnd() * 3, (rnd() - 0.5) * 1.4] });
-  }
-
-  // Lámpara de escritorio.
-  m.add("cuarto", new CylinderGeometry(0.09, 0.1, 0.03, 10), { color: C.oscuro, p: P(1.05, 0.97, -8.45) });
-  caja("cuarto", [0.025, 0.5, 0.025], [1.05, 1.22, -8.45], C.oscuro, [0.25, 0, 0]);
-  caja("cuarto", [0.025, 0.35, 0.025], [1.05, 1.5, -8.28], C.oscuro, [-0.9, 0, 0]);
-  m.add("cuarto", new ConeGeometry(0.12, 0.16, 10, 1, true), { color: C.oscuro, p: P(1.05, 1.55, -8.1), r: [0.3, 0, 0] });
-  m.add("foco", new IcosahedronGeometry(0.045, 0), { color: "#ffe3b8", p: P(1.05, 1.5, -8.08) }, { color: "#ffe3b8", fuerza: 8 });
-
-  // Silla, corrida a un costado para que la cámara pase y no tape el monitor.
-  const silla = (dx: number, y: number, dz: number, s: V3, color = C.oscuro) => {
-    const a = -1.0;
-    const x = 2.0 + dx * Math.cos(a) + dz * Math.sin(a);
-    const z = -7.0 - dx * Math.sin(a) + dz * Math.cos(a);
-    caja("cuarto", s, [x, y, z], color, [0, a, 0]);
-  };
-  silla(0, 0.5, 0, [0.62, 0.09, 0.6], "#33333a");
-  silla(0, 0.95, 0.3, [0.6, 0.75, 0.07], "#33333a");
-  silla(0, 0.27, 0, [0.06, 0.45, 0.06]);
-  for (let k = 0; k < 5; k++) {
-    const a = (k / 5) * Math.PI * 2;
-    caja("cuarto", [0.05, 0.04, 0.36], [2.0 + Math.sin(a) * 0.17, 0.04, -7.0 + Math.cos(a) * 0.17], C.oscuro, [0, a, 0]);
-  }
-
-  // Biblioteca en la pared derecha.
-  caja("cuarto", [0.45, 2.6, 2.6], [5.65, 1.3, -3], C.maderaOscura);
-  const libros = ["#8c3b2f", "#3d5a6c", "#c49a3a", "#4f6b45", "#7a5a8c", "#d8d0c0", "#2f4858"];
-  [0.08, 0.7, 1.32, 1.94].forEach((y) => {
-    caja("cuarto", [0.42, 0.05, 2.5], [5.6, y + 0.02, -3], C.madera);
-    let z = -4.15;
-    while (z < -1.95) {
-      const ancho = 0.06 + rnd() * 0.07;
-      const alto = 0.36 + rnd() * 0.18;
-      if (rnd() > 0.12) caja("cuarto", [0.3, alto, ancho], [5.55, y + 0.05 + alto / 2, z + ancho / 2], libros[Math.floor(rnd() * libros.length)], [rnd() < 0.1 ? 0.2 : 0, 0, 0]);
-      z += ancho + 0.01;
-    }
-  });
-
-  // Cuadros con bloques de color en la pared del fondo.
-  ([[-3, "#3d5a6c", "#c49a3a"], [3, "#8c3b2f", "#d8d0c0"]] as const).forEach(([x, a, b]) => {
-    caja("cuarto", [1.5, 1.1, 0.05], [x, 2.35, -10.87], C.maderaOscura);
-    caja("cuarto", [1.3, 0.9, 0.02], [x, 2.35, -10.84], a, [0, 0, 0], 0);
-    caja("cuarto", [0.55, 0.9, 0.025], [x + 0.37, 2.35, -10.83], b, [0, 0, 0], 0);
-  });
-
-  // Lámpara de pie y planta grande en las esquinas.
-  m.add("cuarto", new CylinderGeometry(0.2, 0.22, 0.04, 10), { color: C.oscuro, p: P(-5, 0.02, -10) });
-  caja("cuarto", [0.04, 1.6, 0.04], [-5, 0.82, -10], C.oscuro);
-  m.add("pantalla-lampara", new CylinderGeometry(0.22, 0.3, 0.4, 10, 1, true), { color: "#ffd7a0", p: P(-5, 1.75, -10) }, { color: "#ffd7a0", fuerza: 2.5 });
-  m.add("cuarto", new CylinderGeometry(0.32, 0.25, 0.55, 8), { color: "#7c4a33", p: P(5, 0.28, -10) });
-  for (let k = 0; k < 9; k++) {
-    const r = 0.25 + rnd() * 0.3;
-    m.add("cuarto", new IcosahedronGeometry(1, 0), { color: k % 2 ? C.hoja : "#355a3e", p: P(5 + (rnd() - 0.5) * 0.7, 0.8 + rnd() * 1.2, -10 + (rnd() - 0.5) * 0.7), s: r, r: [rnd(), rnd() * 3, rnd()] });
-  }
-
-  // Luz de techo.
-  m.add("plafon", new CylinderGeometry(0.4, 0.4, 0.05, 12), { color: "#fff1dc", p: P(0, 3.78, -3) }, { color: "#fff1dc", fuerza: 2 });
-
-  m.luz({ nombre: "luz-escritorio", p: P(1.05, 1.42, -8.0), color: "#ffcf96", intensidad: 3, alcance: 6 });
-  m.luz({ nombre: "luz-monitor", p: P(0, 1.35, -7.7), color: "#dfe8ff", intensidad: 1.6, alcance: 3.5 });
-  m.luz({ nombre: "luz-techo", p: P(0, 3.4, -3), color: "#ffe6c8", intensidad: 10, alcance: 14 });
-  m.luz({ nombre: "luz-pie", p: P(-5, 1.75, -9.6), color: "#ffc98a", intensidad: 4, alcance: 7 });
-  return m.guardar("estudio");
-}
+// El estudio ya no se genera acá: se arma en src/recorrido/Estudio.tsx con modelos low poly (npm run recursos).
 
 mkdirSync(SALIDA, { recursive: true });
 await cueva();
 await portal();
-await estudio();
