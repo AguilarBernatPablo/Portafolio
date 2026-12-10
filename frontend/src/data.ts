@@ -49,7 +49,7 @@ export const projectsLead = "Dos proyectos reales y online: uno para un cliente 
 export const contactLead = "Busco mi primera experiencia en un equipo donde pueda construir con IA y seguir aprendiendo.";
 
 export const images = {
-  pablo: { src: pablo, width: 780, height: 1040, alt: "Retrato de Pablo Aguilar Bernat con remera negra" },
+  pablo: { src: pablo, width: 780, height: 1040, alt: "Retrato de Pablo Aguilar Bernat con chomba negra, sobre fondo blanco" },
   atardecer: { src: atardecer, width: 600, height: 800, alt: "Atardecer sobre el río Paraná desde la costanera de Paraná, Entre Ríos" },
   inmoPortada: { src: inmoPortada, width: 1440, height: 900, alt: "Portada del sitio de Araceli Balbuena Negocios Inmobiliarios: «Tu lugar en el centro de Entre Ríos»" },
   inmoCatalogo: { src: inmoCatalogo, width: 1440, height: 900, alt: "Catálogo de propiedades con filtros por operación, zona, tipo y precio" },
@@ -74,6 +74,8 @@ export const sunsetCredit = {
 
 export interface Project {
   id: string;
+  // Estado real del proyecto: "online" (verde) o "desarrollo" (ámbar)
+  status: { label: string; tone: "online" | "desarrollo" };
   name: string;
   kind: string;
   dates: string;
@@ -93,6 +95,7 @@ export const projects: Project[] = [
   {
     id: "inmobiliaria",
     name: "Negocios Inmobiliarios",
+    status: { label: "Online · Cliente real", tone: "online" },
     kind: "Sitio web y sistema de gestión · cliente real",
     dates: "2026 – actualidad",
     image: "inmoPortada",
@@ -129,6 +132,7 @@ export const projects: Project[] = [
   {
     id: "levo",
     name: "Levo",
+    status: { label: "En desarrollo · Versión de prueba", tone: "desarrollo" },
     kind: "App web de entrenamiento, nutrición y progreso · proyecto propio",
     dates: "2026 – actualidad",
     image: "levoPromo",
@@ -180,8 +184,24 @@ export const stack = [
 ];
 
 export const workflow = [
-  { title: "Defino qué hay que construir", text: "Cada funcionalidad empieza escrita: qué tiene que hacer, para quién y cómo sé que está bien." },
-  { title: "Construyo con IA", text: "Uso Claude Code y GitHub Copilot para avanzar rápido, cada cambio en su propia rama." },
-  { title: "Reviso antes de integrar", text: "Leo cada cambio en un pull request, corro las pruebas y recién después lo integro en develop y en main." },
-  { title: "Lo publico", text: "Despliegue automático en Vercel o Render, para que lo que está en GitHub sea lo que se ve online." },
+  { title: "Defino qué hay que construir", text: "Cada funcionalidad empieza escrita: qué tiene que hacer, para quién y cómo sé que está bien.", tools: ["GitHub", "Una rama por funcionalidad"] },
+  { title: "Construyo con IA", text: "Uso Claude Code y GitHub Copilot para avanzar rápido, cada cambio en su propia rama.", tools: ["Claude Code", "GitHub Copilot"] },
+  { title: "Reviso antes de integrar", text: "Leo cada cambio en un pull request, corro las pruebas y recién después lo integro en develop y en main.", tools: ["Pull requests", "Pruebas automáticas", "GitHub Actions"] },
+  { title: "Lo publico", text: "Despliegue automático en Vercel o Render, para que lo que está en GitHub sea lo que se ve online.", tools: ["Vercel", "Render"] },
+];
+
+// Etiquetas junto a la foto de la portada: cada una lleva a la sección que la respalda.
+export const heroTags = [
+  { label: "Estudiante de Analista en Sistemas", href: "#sobre-mi" },
+  { label: "Desarrollo web con IA", href: "#como-trabajo" },
+  { label: "Full stack", href: "#proyectos" },
+];
+
+// Menú del sitio: lo usan el menú de arriba y el pie, en las dos versiones.
+export const sections = [
+  { href: "#proyectos", label: "Proyectos" },
+  { href: "#sobre-mi", label: "Sobre mí" },
+  { href: "#como-trabajo", label: "Cómo trabajo" },
+  { href: "#herramientas", label: "Herramientas" },
+  { href: "#contacto", label: "Contacto" },
 ];
