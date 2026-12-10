@@ -25,8 +25,8 @@ export default function Contacto() {
               </div>
             </div>
             <dl className="m-0 space-y-4 text-body lg:col-span-4 lg:col-start-9 lg:self-end" data-reveal style={d(3)}>
-              <div><dt className="text-small text-muted">Mail</dt><dd className="m-0"><a className="link break-all" href={`mailto:${me.email}`}>{me.email}</a></dd></div>
-              <div><dt className="text-small text-muted">Teléfono y WhatsApp</dt><dd className="m-0"><a className="link" href={me.phoneHref}>{me.phoneLabel}</a></dd></div>
+              <div><dt className="text-small text-muted">Mail</dt><dd className="m-0"><a className="link inline-flex min-h-11 items-center break-all lg:min-h-0" href={`mailto:${me.email}`}>{me.email}</a></dd></div>
+              <div><dt className="text-small text-muted">Teléfono y WhatsApp</dt><dd className="m-0"><a className="link inline-flex min-h-11 items-center lg:min-h-0" href={me.phoneHref}>{me.phoneLabel}</a></dd></div>
               <div><dt className="text-small text-muted">Dónde</dt><dd className="m-0">{me.place}</dd></div>
             </dl>
           </div>

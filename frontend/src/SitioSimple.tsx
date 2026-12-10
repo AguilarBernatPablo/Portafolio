@@ -59,9 +59,9 @@ export default function SitioSimple({ version }: { version: Version }) {
                 <button
                   type="button"
                   onClick={() => version.cambiar("3d")}
-                  className="link mt-6 inline-flex min-h-11 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-body text-muted hover:text-ink"
+                  className="link mt-6 block min-h-11 cursor-pointer border-0 bg-transparent px-0 py-2.5 text-left text-body text-muted hover:text-ink"
                 >
-                  ¿Lo querés ver como recorrido 3D? <span className="font-semibold text-accent-ink">Entrar →</span>
+                  ¿Lo querés ver como recorrido 3D? <span className="whitespace-nowrap font-semibold text-accent-ink">Entrar →</span>
                 </button>
               )}
             </div>

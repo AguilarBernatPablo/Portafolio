@@ -56,7 +56,7 @@ export default function Nav({ version }: { version: Version }) {
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3">
       <nav ref={navRef} aria-label="Principal" className="mx-auto max-w-[1400px] rounded-[26px] bg-bg/90 shadow-[inset_0_0_0_1px_var(--line)] backdrop-blur-md">
         <div className="flex items-center gap-3 py-1.5 pl-5 pr-1.5">
-          <a href="#inicio" className="mr-auto font-semibold tracking-tight text-ink no-underline" onClick={() => setOpen(false)}>
+          <a href="#inicio" className="mr-auto inline-flex min-h-11 items-center whitespace-nowrap font-semibold tracking-tight text-ink no-underline" onClick={() => setOpen(false)}>
             {me.name}
           </a>
           <ul className="m-0 hidden list-none items-center gap-6 p-0 text-small lg:flex">

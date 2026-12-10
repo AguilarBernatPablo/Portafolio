@@ -128,7 +128,7 @@ function Textos() {
 // Pantalla de cierre: aparece cuando la cámara ya entró en la pantalla del monitor.
 function Cierre({ onClasica }: { onClasica: () => void }) {
   return (
-    <div className={`${wrap} grid h-full content-center items-center gap-8 pt-16 lg:grid-cols-12`}>
+    <div className={`${wrap} grid h-full content-center items-center gap-8 pt-16 lg:grid-cols-12 lg:pr-36`}>
       <div className="lg:col-span-8">
       <p className="m-0 text-small font-semibold uppercase tracking-[0.1em] text-accent-ink">Fin del recorrido</p>
       <h2 className="mt-4 text-[clamp(2.5rem,1rem+5vw,5.5rem)] leading-[0.95]">Hasta acá el recorrido.</h2>
@@ -269,7 +269,7 @@ export default function Recorrido({ version }: { version: Version }) {
 
       <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3">
         <nav aria-label="Principal" className="mx-auto flex max-w-[1400px] items-center gap-2 rounded-[26px] bg-bg/85 py-1.5 pl-4 pr-1.5 shadow-[inset_0_0_0_1px_var(--line)] backdrop-blur sm:gap-3 sm:pl-5">
-          <a href="#inicio" className="mr-auto truncate font-semibold tracking-tight text-ink no-underline">
+          <a href="#inicio" className="mr-auto flex min-h-11 min-w-0 items-center truncate font-semibold tracking-tight text-ink no-underline">
             <span className="sm:hidden">Pablo</span>
             <span className="hidden sm:inline">{me.name}</span>
           </a>
@@ -336,7 +336,7 @@ export default function Recorrido({ version }: { version: Version }) {
 
             {/* Índice de capítulos: arriba en el celular, a la derecha en la computadora */}
             <nav aria-label="Capítulos del recorrido" className="absolute left-1/2 top-[4.25rem] -translate-x-1/2 lg:left-auto lg:right-5 lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0">
-              <ol className="m-0 flex list-none rounded-full bg-bg/70 p-0 backdrop-blur lg:flex-col lg:items-end lg:bg-transparent lg:backdrop-blur-none">
+              <ol className="m-0 flex list-none rounded-full bg-bg/75 p-0 shadow-[inset_0_0_0_1px_var(--line)] backdrop-blur lg:flex-col lg:items-end lg:rounded-[22px] lg:py-1">
                 {capitulos.map((c, i) => (
                   <li key={c.id}>
                     <a
@@ -346,12 +346,12 @@ export default function Recorrido({ version }: { version: Version }) {
                       href={`#${c.id}`}
                       aria-label={c.label}
                       data-activo="false"
-                      className="group flex h-11 min-w-11 items-center justify-center gap-3 no-underline lg:justify-end"
+                      className="group relative flex h-11 min-w-11 items-center justify-center no-underline"
                     >
-                      <span className="sr-only rounded-full bg-bg/85 px-3 py-1 text-small font-semibold text-ink opacity-0 shadow-[inset_0_0_0_1px_var(--line)] transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[activo=true]:opacity-100 lg:not-sr-only">
+                      <span className="sr-only whitespace-nowrap rounded-full bg-bg/90 px-3 py-1 text-small font-semibold text-ink opacity-0 shadow-[inset_0_0_0_1px_var(--line)] transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[activo=true]:opacity-100 lg:not-sr-only lg:absolute lg:right-full lg:mr-1">
                         {c.label}
                       </span>
-                      <span aria-hidden="true" className="block h-2.5 w-2.5 rounded-full bg-[#f2efe9]/55 shadow-[0_0_0_2px_rgb(0_0_0/0.35)] transition-all duration-200 group-hover:bg-[#f2efe9] group-data-[activo=true]:h-3.5 group-data-[activo=true]:w-3.5 group-data-[activo=true]:bg-accent" />
+                      <span aria-hidden="true" className="block h-2.5 w-2.5 rounded-full bg-ink/45 transition-all duration-200 group-hover:bg-ink group-data-[activo=true]:h-3.5 group-data-[activo=true]:w-3.5 group-data-[activo=true]:bg-accent" />
                     </a>
                   </li>
                 ))}
