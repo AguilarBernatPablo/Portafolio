@@ -287,7 +287,7 @@ function cueva() {
   for (let i = 0; i < 400 && puestas < 46; i++) {
     const r = 1.6 + rnd() * 4.5;
     const x = (rnd() - 0.5) * 60;
-    const y = rnd() * 14;
+    const y = rnd() * 9;
     const z = 0.8 - rnd() * 7;
     if (roca(x, y, z, r, rnd() < 0.3 ? C.rocaClara : C.roca)) puestas++;
   }

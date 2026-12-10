@@ -23,6 +23,8 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { images } from "../data";
 import { curvaMirada, curvaPosicion, scrollACurva } from "./camino";
+import Efectos from "./Efectos";
+import Cielo from "./Cielo";
 
 // Modelos low poly generados con scripts/modelos.ts (glTF comprimido con meshopt).
 const MODELOS = ["/modelos/cueva.glb", "/modelos/portal.glb", "/modelos/estudio.glb"];
@@ -33,7 +35,7 @@ useLoader.preload(GLTFLoader, MODELOS, conMeshopt);
 
 // Ambiente según el punto del camino (u de 0 a 1): color de la niebla, hasta dónde se ve y cuánta luz general hay.
 const AMBIENTES = [
-  { u: 0, color: "#1a2438", cerca: 16, lejos: 90, luz: 1.6 },
+  { u: 0, color: "#243049", cerca: 18, lejos: 95, luz: 1.6 },
   { u: 0.16, color: "#11131c", cerca: 6, lejos: 40, luz: 0.6 },
   { u: 0.26, color: "#0b0a0d", cerca: 3, lejos: 26, luz: 0.25 },
   { u: 0.5, color: "#1a120d", cerca: 4, lejos: 30, luz: 0.3 },
@@ -73,7 +75,7 @@ function Camara({ avance }: { avance: { p: number } }) {
 }
 
 // Los tres modelos. A la pantalla del monitor se le pone la portada real del sitio de la inmobiliaria.
-function Modelos() {
+function Modelos({ liviano }: { liviano: boolean }) {
   const gltfs = useLoader(GLTFLoader, MODELOS, conMeshopt) as GLTF[];
   const portada = useLoader(TextureLoader, images.inmoPortada.src);
 
@@ -86,6 +88,13 @@ function Modelos() {
         }
       });
     }
+    // Sombras solo en el estudio: es donde se notan y el costo queda acotado.
+    gltfs[2].scene.traverse((o) => {
+      if (o instanceof Mesh && o.name !== "pantalla") {
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+    });
   }, [gltfs, portada]);
 
   return (
@@ -93,6 +102,21 @@ function Modelos() {
       {gltfs.map((g, i) => (
         <primitive key={MODELOS[i]} object={g.scene} />
       ))}
+      {/* Luz de techo del estudio que proyecta sombras sobre el escritorio y el piso */}
+      <spotLight
+        position={[0.4, 3.6, -76.5]}
+        angle={0.75}
+        penumbra={0.7}
+        intensity={18}
+        distance={14}
+        color="#ffe2bd"
+        castShadow
+        shadow-mapSize={liviano ? [512, 512] : [1024, 1024]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
+      >
+        <object3D attach="target" position={[0, 0.9, -80]} />
+      </spotLight>
     </>
   );
 }
@@ -133,6 +157,17 @@ function DiscoPortal() {
   return (
     <mesh position={[0, 2.6, -50]} material={material}>
       <circleGeometry args={[2.42, 40]} />
+    </mesh>
+  );
+}
+
+// Luna: brilla lo suficiente para que el resplandor la rodee.
+function Luna() {
+  const material = useMemo(() => new MeshBasicMaterial({ color: new Color("#fff1d6").multiplyScalar(2.2), toneMapped: false, fog: false }), []);
+  return (
+    // Lejos, entre el cielo y las montañas, para que no quede delante de ellas.
+    <mesh position={[-47, 59, -98]} material={material}>
+      <icosahedronGeometry args={[6, 2]} />
     </mesh>
   );
 }
@@ -202,7 +237,7 @@ function LineaCamino() {
   return <primitive object={linea} />;
 }
 
-export default function Escena({ avance, debug, onListo }: { avance: { p: number }; debug: boolean; onListo: () => void }) {
+export default function Escena({ avance, debug, liviano, onListo }: { avance: { p: number }; debug: boolean; liviano: boolean; onListo: () => void }) {
   // Se llama cuando los modelos ya cargaron (el Suspense de afuera dejó de esperar).
   useEffect(() => {
     const f = requestAnimationFrame(onListo);
@@ -211,16 +246,19 @@ export default function Escena({ avance, debug, onListo }: { avance: { p: number
 
   return (
     <>
-      <color attach="background" args={["#1a2438"]} />
-      <fog attach="fog" args={["#1a2438", 16, 90]} />
+      <color attach="background" args={["#243049"]} />
+      <fog attach="fog" args={["#243049", 18, 95]} />
       <Camara avance={avance} />
       {/* Luna: luz fría que entra desde arriba a la izquierda */}
       <directionalLight position={[-30, 40, 40]} intensity={1.6} color="#b9c8ff" />
-      <Modelos />
+      <Modelos liviano={liviano} />
       <DiscoPortal />
+      <Cielo />
+      <Luna />
       <Estrellas />
       <Polvo />
       {debug && <LineaCamino />}
+      <Efectos liviano={liviano} />
     </>
   );
 }
