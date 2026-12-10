@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { me } from "../data";
 import { useTheme } from "../lib/theme";
 
-function ThemeToggle() {
+export function ThemeToggle() {
   const { theme, toggle } = useTheme();
   const dark = theme === "dark";
   return (
@@ -35,12 +35,11 @@ export const sections = [
   { href: "#contacto", label: "Contacto" },
 ];
 
-export default function Nav() {
+export default function Nav({ onVer3D }: { onVer3D?: () => void }) {
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  // El menú del celular se cierra con Escape o tocando afuera.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -75,6 +74,11 @@ export default function Nav() {
             ))}
           </ul>
           <ThemeToggle />
+          {onVer3D && (
+            <button type="button" onClick={onVer3D} className="hidden cursor-pointer rounded-full bg-raised px-4 py-2 text-small text-ink transition-colors duration-200 hover:bg-accent hover:text-on-accent sm:block">
+              Ver recorrido 3D
+            </button>
+          )}
           <button
             ref={buttonRef}
             type="button"
