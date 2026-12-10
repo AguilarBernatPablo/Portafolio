@@ -29,3 +29,20 @@ El monitor, el teclado, el mouse, las bibliotecas, los cuadros y las tiras de lu
 | [Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall) | Textura | Amal Kumar | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [Laminate Floor 02](https://polyhaven.com/a/laminate_floor_02) | Textura | Dario Barresi, Charlotte Baglioni | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [Studio Small 09](https://polyhaven.com/a/studio_small_09) | HDRI | Sergej Majboroda | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+## Cueva
+
+| Recurso | Tipo | Autor | Licencia |
+|---|---|---|---|
+| [Crystal](https://poly.pizza/m/WzWPKHFMkL) | Modelo | iPoly3D | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Crystal](https://poly.pizza/m/dxCmHfpqc5) | Modelo | iPoly3D | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Crystal](https://poly.pizza/m/3saqXqoOti) | Modelo | iPoly3D | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Post Lantern](https://poly.pizza/m/ZSQ65S4lEu) | Modelo | Kay Lousberg | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Fern](https://poly.pizza/m/jqcanvH7D6) | Modelo | Quaternius | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Rock](https://poly.pizza/m/RtLRqYjfMs) | Modelo | Quaternius | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+## Portal
+
+| Recurso | Tipo | Autor | Licencia |
+|---|---|---|---|
+| [Ivy](https://poly.pizza/m/3SiwWmWJ2WW) | Modelo | Jarlan Perez | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |

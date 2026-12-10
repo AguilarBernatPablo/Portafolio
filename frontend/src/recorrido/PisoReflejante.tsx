@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
 import { AdditiveBlending, PlaneGeometry, Vector2, type Texture } from "three";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
@@ -56,7 +57,27 @@ const SHADER = {
     }`,
 };
 
-export default function PisoReflejante({ ancho, largo, posicion, rugosidad, repetir }: { ancho: number; largo: number; posicion: [number, number, number]; rugosidad: Texture; repetir: [number, number] }) {
+/**
+ * `zona`: entre qué z de la cámara está activo. Fuera de ahí no se dibuja (y no cuesta el render extra):
+ * así la cueva y el estudio no pagan cada uno el reflejo del otro.
+ */
+export default function PisoReflejante({
+  ancho,
+  largo,
+  posicion,
+  rugosidad,
+  repetir,
+  zona,
+  fuerza = 0.3,
+}: {
+  ancho: number;
+  largo: number;
+  posicion: [number, number, number];
+  rugosidad: Texture;
+  repetir: [number, number];
+  zona?: [number, number];
+  fuerza?: number;
+}) {
   const espejo = useMemo(() => {
     const r = new Reflector(new PlaneGeometry(ancho, largo), {
       shader: SHADER,
@@ -68,13 +89,17 @@ export default function PisoReflejante({ ancho, largo, posicion, rugosidad, repe
     m.uniforms.tRugosidad.value = rugosidad;
     m.uniforms.repetir.value.set(...repetir);
     m.uniforms.paso.value = 1.2 / 512;
+    m.uniforms.fuerza.value = fuerza;
     m.blending = AdditiveBlending;
     m.transparent = true;
     m.depthWrite = false;
     r.rotation.x = -Math.PI / 2;
     r.position.set(...posicion);
     return r;
-  }, [ancho, largo, posicion, rugosidad, repetir]);
+  }, [ancho, largo, posicion, rugosidad, repetir, fuerza]);
   useEffect(() => () => espejo.dispose(), [espejo]);
+  useFrame(({ camera }) => {
+    if (zona) espejo.visible = camera.position.z >= zona[0] && camera.position.z <= zona[1];
+  });
   return <primitive object={espejo} />;
 }

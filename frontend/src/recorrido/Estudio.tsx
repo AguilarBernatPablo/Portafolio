@@ -397,7 +397,7 @@ export default function Estudio({ pantalla, liviano }: { pantalla: Material; liv
     <group>
       {/* Cuarto: x de -4.5 a 4.5, z de 9 a -10, 3.3 de alto (la pared de la puerta sube hasta el pasillo). */}
       <Caja s={[PISO.ancho, 0.1, PISO.largo]} p={[0, -0.05, -0.5]} material={mat.piso} metros={PISO.metros} sombra={false} />
-      {!liviano && <PisoReflejante ancho={PISO.ancho} largo={PISO.largo} posicion={PISO_POSICION} rugosidad={mapas[5]} repetir={PISO_REPETIR} />}
+      {!liviano && <PisoReflejante ancho={PISO.ancho} largo={PISO.largo} posicion={PISO_POSICION} rugosidad={mapas[5]} repetir={PISO_REPETIR} zona={[-200, -56]} />}
       <Caja s={[9, 0.1, 19]} p={[0, 3.35, -0.5]} material={mat.techo} sombra={false} />
       <Caja s={[0.2, 3.3, 19]} p={[-4.5, 1.65, -0.5]} material={mat.pared} sombra={false} />
       <Caja s={[0.2, 3.3, 19]} p={[4.5, 1.65, -0.5]} material={mat.pared} sombra={false} />

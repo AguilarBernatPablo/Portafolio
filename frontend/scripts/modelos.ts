@@ -200,10 +200,11 @@ class Modelo {
 // ---------- paleta ----------
 
 const C = {
-  roca: "#4a4750",
-  rocaClara: "#6a6570",
+  // Rocas violáceas, como las referencias (la luz violeta de los cristales las termina de teñir).
+  roca: "#3f3a5c",
+  rocaClara: "#5a5280",
   tierra: "#2c2a2a",
-  pasto: "#25302c",
+  pasto: "#1f2631",
   camino: "#4a4038",
   pino: "#1f3836",
   pinoClaro: "#2a4a44",
@@ -254,10 +255,7 @@ function cueva() {
   }
   m.add("terreno", t, { color: C.pasto, variacion: 0.25 });
 
-  // Camino de tierra hasta la boca.
-  for (let z = 1; z < 30; z += 2) {
-    m.add("terreno", new BoxGeometry(2.4, 0.05, 2.1), { color: C.camino, p: [ruido(z, 1, 1, 1) * 0.6, -0.01, z], r: [0, ruido(z, 2, 2, 2) * 0.3, 0], variacion: 0.3 });
-  }
+  // El camino ahora es una pasarela de tablas sobre agua (src/recorrido/Cueva.tsx).
 
   // Túnel: un tubo rugoso visto desde adentro, con piso plano.
   const tubo = new TubeGeometry(ejeTunel, 90, RADIO_TUNEL, 9, false);
@@ -315,26 +313,7 @@ function cueva() {
     m.add("roca", new DodecahedronGeometry(1, 0), { color: C.rocaClara, p: [x, r * 0.4, z], s: [r, r * 0.7, r], r: [rnd(), rnd() * 3, rnd()], variacion: 0.2 });
   }
 
-  // Cristales que brillan en las paredes del túnel.
-  const cristales = [0.14, 0.27, 0.4, 0.53, 0.66, 0.8, 0.92];
-  cristales.forEach((u, i) => {
-    const c = ejeTunel.getPointAt(u);
-    const tg = ejeTunel.getTangentAt(u);
-    const costado = new Vector3(-tg.z, 0, tg.x).normalize().multiplyScalar(i % 2 ? 1 : -1);
-    const base = c.clone().addScaledVector(costado, 2.2);
-    const color = i === 3 ? C.frio : i % 2 ? C.ambar : C.acento;
-    const grupo = `cristal-${color.slice(1)}`;
-    for (let k = 0; k < 5; k++) {
-      const h = 0.5 + rnd() * 0.9;
-      m.add(
-        grupo,
-        new OctahedronGeometry(1, 0),
-        { color, p: [base.x + (rnd() - 0.5) * 0.7, 0.15 + h * 0.4, base.z + (rnd() - 0.5) * 0.9], s: [0.14, h, 0.14], r: [(rnd() - 0.5) * 0.7, rnd() * 3, (rnd() - 0.5) * 0.7 + costado.x * -0.4], variacion: 0.1 },
-        { color, fuerza: 3 },
-      );
-    }
-    if (i % 2 === 0) m.luz({ nombre: `luz-cristal-${i}`, p: [base.x - costado.x * 0.6, 1.0, base.z], color, intensidad: 6, alcance: 11 });
-  });
+  // Cristales, faroles, helechos y sus luces: en src/recorrido/Cueva.tsx con modelos de Poly Pizza.
 
   return m.guardar("cueva");
 }
@@ -357,29 +336,16 @@ function portal() {
     }
   }
 
-  // Arco de piedra clara.
-  const N = 18;
-  for (let i = 0; i < N; i++) {
-    const a = (i / N) * Math.PI * 2;
-    const y = CY + Math.sin(a) * 2.85;
-    if (y < 0.2) continue;
-    m.add("piedra", new BoxGeometry(1.05, 0.7, 1.1), { color: C.piedra, p: [Math.cos(a) * 2.85, y, Z], r: [0, 0, a + Math.PI / 2], rugosidad: 0.06, variacion: 0.15 });
-  }
-  // Borde que brilla.
-  m.add("borde", new TorusGeometry(2.42, 0.07, 6, 40), { color: C.ambar, p: [0, CY, Z + 0.1] }, { color: C.ambar, fuerza: 6 });
-  // Escalón.
-  m.add("piedra", new BoxGeometry(5, 0.25, 1.8), { color: C.piedra, p: [0, 0.12, Z + 0.4], variacion: 0.1 });
+  // Marco, hojas y luces de la puerta: en src/recorrido/Puerta.tsx.
 
   // Pasillo del otro lado, hasta la puerta del estudio.
   const pasillo = new CatmullRomCurve3([new Vector3(0, 2.3, Z - 0.3), new Vector3(0, 2.3, -57), new Vector3(0, 2.3, -63.4)]);
   m.add("roca", new TubeGeometry(pasillo, 14, 3, 9, false), { color: C.roca, rugosidad: 0.5, adentro: true, piso: 0, variacion: 0.3 });
 
-  m.luz({ nombre: "luz-portal-frente", p: [0, CY, Z + 2.5], color: C.ambar, intensidad: 40, alcance: 22 });
-  m.luz({ nombre: "luz-portal-atras", p: [0, CY, Z - 3], color: "#ffd6a8", intensidad: 22, alcance: 16 });
   return m.guardar("portal");
 }
 
-// El estudio ya no se genera acá: se arma en src/recorrido/Estudio.tsx con recursos de Poly Haven (npm run recursos).
+// El estudio ya no se genera acá: se arma en src/recorrido/Estudio.tsx con modelos low poly (npm run recursos).
 
 mkdirSync(SALIDA, { recursive: true });
 await cueva();

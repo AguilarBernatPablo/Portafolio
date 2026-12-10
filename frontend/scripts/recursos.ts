@@ -50,6 +50,13 @@ const POLY: { id: string; archivo: string; uso: Uso }[] = [
   { id: "7H5qKjuxVY", archivo: "alfombra", uso: "estudio" },
   { id: "nMZz79A5ru", archivo: "puf", uso: "estudio" },
   { id: "PSsWSIAYIL", archivo: "auriculares", uso: "estudio" },
+  { id: "WzWPKHFMkL", archivo: "cristal-grande", uso: "cueva" },
+  { id: "dxCmHfpqc5", archivo: "cristal-medio", uso: "cueva" },
+  { id: "3saqXqoOti", archivo: "cristal-alto", uso: "cueva" },
+  { id: "ZSQ65S4lEu", archivo: "farol", uso: "cueva" },
+  { id: "jqcanvH7D6", archivo: "helecho", uso: "cueva" },
+  { id: "RtLRqYjfMs", archivo: "roca", uso: "cueva" },
+  { id: "3SiwWmWJ2WW", archivo: "enredadera", uso: "portal" },
 ];
 
 /** Texturas para superficies grandes (piso, paredes). */
