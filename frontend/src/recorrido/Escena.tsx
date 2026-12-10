@@ -21,7 +21,7 @@ import {
 } from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import { images } from "../data";
+import { images, projects } from "../data";
 import { curvaMirada, curvaPosicion, scrollACurva } from "./camino";
 import Efectos from "./Efectos";
 import Cielo from "./Cielo";
@@ -54,8 +54,15 @@ function ambienteEn(u: number, color: Color) {
   return { cerca: a.cerca + (b.cerca - a.cerca) * t, lejos: a.lejos + (b.lejos - a.lejos) * t, luz: a.luz + (b.luz - a.luz) * t };
 }
 
+export type Avance = { p: number; z: number };
+
+// Centro de la pantalla del monitor y el punto, justo delante, donde termina el acercamiento.
+const PANTALLA = new Vector3(0, 1.33, -80.31);
+const ULTIMO_PASO = new Vector3(0, 1.33, -79.62);
+const suave = (t: number) => t * t * (3 - 2 * t);
+
 // Cámara, niebla y luz general: todo depende solo del avance del scroll.
-function Camara({ avance }: { avance: { p: number } }) {
+function Camara({ avance }: { avance: Avance }) {
   const { camera, scene } = useThree();
   const mirada = useMemo(() => new Vector3(), []);
   const hemi = useRef<HemisphereLight>(null);
@@ -63,6 +70,12 @@ function Camara({ avance }: { avance: { p: number } }) {
     const u = scrollACurva(avance.p);
     curvaPosicion.getPoint(u, camera.position);
     curvaMirada.getPoint(u, mirada);
+    // Final: la cámara se acerca a la pantalla hasta que la llena.
+    if (avance.z > 0) {
+      const k = suave(avance.z);
+      camera.position.lerp(ULTIMO_PASO, k);
+      mirada.lerp(PANTALLA, Math.min(1, k * 1.6));
+    }
     camera.lookAt(mirada);
     const fog = scene.fog as Fog;
     const a = ambienteEn(u, fog.color);
@@ -74,17 +87,73 @@ function Camara({ avance }: { avance: { p: number } }) {
   return <hemisphereLight ref={hemi} args={["#9fb3d9", "#1a1410", 1.1]} />;
 }
 
-// Los tres modelos. A la pantalla del monitor se le pone la portada real del sitio de la inmobiliaria.
+// Imagen de la pantalla del monitor: los proyectos reales, con su captura, nombre y estado.
+function dibujarProyectos(capturas: HTMLImageElement[]) {
+  const W = 1440, H = 900;
+  const lienzo = document.createElement("canvas");
+  lienzo.width = W;
+  lienzo.height = H;
+  const c = lienzo.getContext("2d")!;
+  const fuente = (peso: number, px: number) => `${peso} ${px}px "Geist Variable", system-ui, sans-serif`;
+  c.fillStyle = "#0b0b0d";
+  c.fillRect(0, 0, W, H);
+  // Margen de seguridad: el marco del monitor tapa un poco los bordes.
+  c.translate(W * 0.06, H * 0.07);
+  c.scale(0.88, 0.86);
+  c.fillStyle = "#f2efe9";
+  c.font = fuente(600, 76);
+  c.fillText("Proyectos", 72, 136);
+  const ancho = 612, alto = 382, y = 196;
+  projects.forEach((p, i) => {
+    const x = 72 + i * (ancho + 72);
+    c.fillStyle = "#141417";
+    c.beginPath();
+    c.roundRect(x - 16, y - 16, ancho + 32, alto + 250, 28);
+    c.fill();
+    // Captura recortada para llenar el cuadro, sin deformarla.
+    const img = capturas[i];
+    const escala = Math.max(ancho / img.naturalWidth, alto / img.naturalHeight);
+    const sw = ancho / escala, sh = alto / escala;
+    c.save();
+    c.beginPath();
+    c.roundRect(x, y, ancho, alto, 18);
+    c.clip();
+    c.drawImage(img, (img.naturalWidth - sw) / 2, 0, sw, sh, x, y, ancho, alto);
+    c.restore();
+    c.fillStyle = "#f2efe9";
+    c.font = fuente(600, 46);
+    c.fillText(p.name, x, y + alto + 76);
+    c.fillStyle = p.status.tone === "online" ? "#3ddc84" : "#f5b544";
+    c.beginPath();
+    c.arc(x + 10, y + alto + 130, 9, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#c9c7cf";
+    c.font = fuente(500, 32);
+    c.fillText(p.status.label, x + 32, y + alto + 141);
+  });
+  return lienzo;
+}
+
+// Los tres modelos. La pantalla del monitor muestra los proyectos.
 function Modelos({ liviano }: { liviano: boolean }) {
   const gltfs = useLoader(GLTFLoader, MODELOS, conMeshopt) as GLTF[];
-  const portada = useLoader(TextureLoader, images.inmoPortada.src);
+  const capturas = useLoader(TextureLoader, projects.map((p) => images[p.image].src));
 
   useEffect(() => {
-    portada.colorSpace = SRGBColorSpace;
+    const textura = new CanvasTexture(dibujarProyectos(capturas.map((t) => t.image as HTMLImageElement)));
+    textura.colorSpace = SRGBColorSpace;
+    textura.anisotropy = 4;
+    // Cuando termina de cargar la tipografía se vuelve a dibujar con Geist.
+    let vigente = true;
+    document.fonts?.load('600 46px "Geist Variable"').then(() => {
+      if (!vigente) return;
+      textura.image = dibujarProyectos(capturas.map((t) => t.image as HTMLImageElement));
+      textura.needsUpdate = true;
+    });
     for (const g of gltfs) {
       g.scene.traverse((o) => {
         if (o instanceof Mesh && o.name === "pantalla") {
-          o.material = new MeshBasicMaterial({ map: portada, toneMapped: false });
+          o.material = new MeshBasicMaterial({ map: textura, toneMapped: false });
         }
       });
     }
@@ -95,7 +164,11 @@ function Modelos({ liviano }: { liviano: boolean }) {
         o.receiveShadow = true;
       }
     });
-  }, [gltfs, portada]);
+    return () => {
+      vigente = false;
+      textura.dispose();
+    };
+  }, [gltfs, capturas]);
 
   return (
     <>
@@ -237,7 +310,7 @@ function LineaCamino() {
   return <primitive object={linea} />;
 }
 
-export default function Escena({ avance, debug, liviano, onListo }: { avance: { p: number }; debug: boolean; liviano: boolean; onListo: () => void }) {
+export default function Escena({ avance, debug, liviano, onListo }: { avance: Avance; debug: boolean; liviano: boolean; onListo: () => void }) {
   // Se llama cuando los modelos ya cargaron (el Suspense de afuera dejó de esperar).
   useEffect(() => {
     const f = requestAnimationFrame(onListo);

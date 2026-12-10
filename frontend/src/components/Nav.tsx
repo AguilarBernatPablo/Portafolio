@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { me } from "../data";
+import { me, sections } from "../data";
+import SelectorVersion, { type Version } from "./SelectorVersion";
 import { useTheme } from "../lib/theme";
 
 export function ThemeToggle() {
@@ -27,15 +28,7 @@ export function ThemeToggle() {
   );
 }
 
-export const sections = [
-  { href: "#proyectos", label: "Proyectos" },
-  { href: "#sobre-mi", label: "Sobre mí" },
-  { href: "#como-trabajo", label: "Cómo trabajo" },
-  { href: "#herramientas", label: "Herramientas" },
-  { href: "#contacto", label: "Contacto" },
-];
-
-export default function Nav({ onVer3D }: { onVer3D?: () => void }) {
+export default function Nav({ version }: { version: Version }) {
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -63,26 +56,24 @@ export default function Nav({ onVer3D }: { onVer3D?: () => void }) {
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3">
       <nav ref={navRef} aria-label="Principal" className="mx-auto max-w-[1400px] rounded-[26px] bg-bg/90 shadow-[inset_0_0_0_1px_var(--line)] backdrop-blur-md">
         <div className="flex items-center gap-3 py-1.5 pl-5 pr-1.5">
-          <a href="#inicio" className="mr-auto font-semibold tracking-tight text-ink no-underline" onClick={() => setOpen(false)}>
+          <a href="#inicio" className="mr-auto inline-flex min-h-11 items-center whitespace-nowrap font-semibold tracking-tight text-ink no-underline" onClick={() => setOpen(false)}>
             {me.name}
           </a>
-          <ul className="m-0 hidden list-none items-center gap-6 p-0 text-small md:flex">
+          <ul className="m-0 hidden list-none items-center gap-6 p-0 text-small lg:flex">
             {sections.map((l) => (
               <li key={l.href}>
                 <a href={l.href} className="link decoration-transparent">{l.label}</a>
               </li>
             ))}
           </ul>
+          <div className="hidden sm:block">
+            <SelectorVersion {...version} />
+          </div>
           <ThemeToggle />
-          {onVer3D && (
-            <button type="button" onClick={onVer3D} className="hidden cursor-pointer rounded-full bg-raised px-4 py-2 text-small text-ink transition-colors duration-200 hover:bg-accent hover:text-on-accent sm:block">
-              Ver recorrido 3D
-            </button>
-          )}
           <button
             ref={buttonRef}
             type="button"
-            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-raised px-4 text-small font-semibold text-ink md:hidden"
+            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-raised px-4 text-small font-semibold text-ink lg:hidden"
             aria-expanded={open}
             aria-controls="menu-celular"
             onClick={() => setOpen((v) => !v)}
@@ -93,7 +84,8 @@ export default function Nav({ onVer3D }: { onVer3D?: () => void }) {
             </svg>
           </button>
         </div>
-        <ul id="menu-celular" hidden={!open} className="m-0 list-none px-3 pb-3 pt-1 md:hidden">
+        <div id="menu-celular" hidden={!open} className="px-3 pb-3 pt-1 lg:hidden">
+        <ul className="m-0 list-none p-0">
           {sections.map((l) => (
             <li key={l.href}>
               <a
@@ -106,6 +98,11 @@ export default function Nav({ onVer3D }: { onVer3D?: () => void }) {
             </li>
           ))}
         </ul>
+        <div className="mt-2 border-t border-line px-3 pt-4">
+          <p className="m-0 mb-2 text-small text-muted">Versión del sitio</p>
+          <SelectorVersion {...version} conNota />
+        </div>
+        </div>
       </nav>
     </header>
   );
