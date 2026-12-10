@@ -112,6 +112,8 @@ export default function Recorrido({ onVerSimple }: { onVerSimple: () => void }) 
   const lectura = useRef<HTMLParagraphElement>(null);
   const avance = useMemo(() => ({ p: 0 }), []);
   const debug = useMemo(() => new URLSearchParams(location.search).has("debug"), []);
+  // Pantallas chicas o equipos con pocos núcleos: efectos y sombras más livianos.
+  const liviano = useMemo(() => matchMedia("(max-width: 767px)").matches || (navigator.hardwareConcurrency ?? 8) <= 4, []);
   const [listo, setListo] = useState(false);
   const [progreso, setProgreso] = useState(0);
   const alCargar = useCallback(() => setListo(true), []);
@@ -206,13 +208,14 @@ export default function Recorrido({ onVerSimple }: { onVerSimple: () => void }) 
           <div className="sticky top-0 h-svh overflow-hidden">
             <Canvas
               className="!absolute inset-0"
-              dpr={[1, 1.75]}
-              camera={{ fov: 55, near: 0.1, far: 140, position: [0, 1.7, 24] }}
-              gl={{ antialias: true, powerPreference: "high-performance" }}
+              dpr={liviano ? [1, 1.5] : [1, 1.75]}
+              shadows="percentage"
+              camera={{ fov: 55, near: 0.1, far: 200, position: [0, 2.4, 32] }}
+              gl={{ antialias: false, powerPreference: "high-performance" }}
               aria-hidden="true"
             >
               <Suspense fallback={null}>
-                <Escena avance={avance} debug={debug} onListo={alCargar} />
+                <Escena avance={avance} debug={debug} liviano={liviano} onListo={alCargar} />
               </Suspense>
             </Canvas>
 

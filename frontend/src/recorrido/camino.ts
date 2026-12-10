@@ -5,7 +5,7 @@ import { CatmullRomCurve3, Vector3 } from "three";
 const v = (x: number, y: number, z: number) => new Vector3(x, y, z);
 
 const posiciones = [
-  v(0, 1.7, 24), //   0 · afuera, frente a la boca de la cueva
+  v(0, 2.4, 32), //   0 · afuera, frente a la boca de la cueva
   v(0, 1.7, 10),
   v(0, 1.6, -4),
   v(-2.5, 1.6, -18), // 3 · adentro del túnel
@@ -18,7 +18,7 @@ const posiciones = [
 ];
 
 const miradas = [
-  v(0, 2.2, 0),
+  v(0, 4.6, 0),
   v(0, 1.8, -5),
   v(-2, 1.6, -18),
   v(0, 1.6, -34),
