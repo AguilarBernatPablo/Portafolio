@@ -4,7 +4,7 @@ import { DefaultLoadingManager } from "three";
 import Escena from "./Escena";
 import Cargando from "./Cargando";
 import Footer from "../components/Footer";
-import ProjectDetails from "../components/ProjectDetails";
+import ProjectCard from "../components/ProjectCard";
 import { contactLead, intro, me, origin, projects, projectsLead, stack, workflow, workflowLead } from "../data";
 import { observeReveals, startMotion } from "../lib/motion";
 import { centro, estaciones, LARGO, visibilidad, type EstacionId } from "./camino";
@@ -89,7 +89,7 @@ function Textos() {
             <li key={p.id} className="rounded-[20px] bg-raised p-5">
               <h3 className="m-0 text-lead leading-tight">{p.name}</h3>
               <p className="mb-0 mt-1 text-small text-muted">{p.kind} · {p.dates}</p>
-              <p className="mb-0 mt-3 hidden text-body leading-snug sm:block">{p.lines[0]}</p>
+              <p className="mb-0 mt-3 hidden text-body leading-snug sm:block">{p.summary}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <a className="btn btn-soft min-h-[42px] px-5 text-small" href={`#${p.id}`}>Ver detalle</a>
                 {p.links.map((l) => (
@@ -241,13 +241,9 @@ export default function Recorrido({ onVerSimple }: { onVerSimple: () => void }) 
         {/* Después del monitor: el detalle de cada proyecto y el contacto, en HTML normal */}
         <section aria-label="Detalle de los proyectos" className="relative z-10 bg-bg">
           {projects.map((p) => (
-            <article key={p.id} id={p.id} aria-labelledby={`${p.id}-titulo`} className="pt-24 lg:pt-32">
-              <div className={wrap}>
-                <h2 id={`${p.id}-titulo`} className="m-0 text-head" data-reveal>{p.name}</h2>
-                <p className="mt-3 text-body text-muted" data-reveal>{p.kind} · {p.dates}</p>
-              </div>
-              <ProjectDetails p={p} />
-            </article>
+            <div key={p.id} id={p.id} className="pt-24 lg:pt-32">
+              <ProjectCard p={p} />
+            </div>
           ))}
         </section>
 

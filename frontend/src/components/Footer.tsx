@@ -1,4 +1,4 @@
-import { credits, me } from "../data";
+import { me, sunsetCredit } from "../data";
 
 const wrap = "mx-auto w-full max-w-[1400px] px-5 sm:px-10";
 
@@ -24,13 +24,9 @@ export default function Footer({ showCredits = true }: { showCredits?: boolean }
             </ul>
             {showCredits && (
               <p className="m-0 text-small text-muted">
-                Fotos de Paraná en Wikimedia Commons:{" "}
-                {credits.map((c, i) => (
-                  <span key={c.source}>
-                    <a className="link" href={c.source} target="_blank" rel="noreferrer">{c.what}</a> ({c.author},{" "}
-                    <a className="link" href={c.licenseUrl} target="_blank" rel="noreferrer">{c.license}</a>){i < credits.length - 1 ? "; " : "."}
-                  </span>
-                ))}
+                Foto de Paraná:{" "}
+                <a className="link" href={sunsetCredit.source} target="_blank" rel="noreferrer">{sunsetCredit.author}</a>,{" "}
+                <a className="link" href={sunsetCredit.licenseUrl} target="_blank" rel="noreferrer">{sunsetCredit.license}</a>.
               </p>
             )}
           </div>

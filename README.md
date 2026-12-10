@@ -1,13 +1,13 @@
 # Portafolio · Pablo Aguilar Bernat
 
-Mi portafolio personal: quién soy, cómo trabajo, mis proyectos y con qué tecnologías trabajo.
+Mi portafolio personal, pensado para que un reclutador entienda en un minuto quién soy, vea mis proyectos y me pueda contactar.
 
-Es una sola página con scroll lento. Cada parte arranca con una imagen en una ventana chica que se abre hasta ocupar la pantalla mientras bajás, y la información aparece de a poco encima.
+Es una sola página: portada, proyectos, sobre mí, cómo trabajo, herramientas y contacto. Modo oscuro por defecto, con modo claro, y apariciones suaves que se desactivan con "reducir movimiento".
 
 ## Estructura
 
 ```
-frontend/   Sitio en React 19 + TypeScript + Vite + Tailwind CSS 4 (Lenis para el scroll suave)
+frontend/   Sitio en React 19 + TypeScript + Vite + Tailwind CSS 4
 ```
 
 Todo el contenido (textos, proyectos, tecnologías) está en `frontend/src/data.ts`.
