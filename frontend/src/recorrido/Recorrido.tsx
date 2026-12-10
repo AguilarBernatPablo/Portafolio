@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import Escenas, { type Avance } from "./Escenas";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Canvas } from "@react-three/fiber";
+import { DefaultLoadingManager } from "three";
+import Escena, { type Avance } from "./Escena";
 import Cargando from "./Cargando";
 import Footer from "../components/Footer";
 import Contacto from "../components/Contacto";
@@ -11,12 +13,10 @@ import { observeReveals, startMotion } from "../lib/motion";
 import {
   anclaDeCierre,
   anclaDeEstacion,
-  aPantallas,
-  CIERRE,
   estaciones,
-  FUNDIDO,
   inicioDelCierre,
   LARGO,
+  partesDelScroll,
   visibilidad,
   type EstacionId,
 } from "./camino";
@@ -54,19 +54,10 @@ function Textos() {
   return {
     cueva: (
       <div className={`${wrap} flex h-full flex-col justify-center pt-20`}>
-        <p className="m-0 inline-flex w-fit items-center gap-2 rounded-full bg-[rgb(10_8_18/0.55)] px-4 py-2 text-small font-semibold text-[#e9e1ff] shadow-[inset_0_0_0_1px_rgb(167_139_250/0.5)] backdrop-blur">
-          <span aria-hidden="true" className="font-mono text-[#c4b0ff]">&lt;/&gt;</span> Desarrollo web con IA
-        </p>
-        <h1 id="titulo" className="mt-6 text-[clamp(2.75rem,0.6rem+6.6vw,7.5rem)] leading-[0.92] text-[#f3f0f8] [text-shadow:0_2px_30px_rgb(0_0_0/0.6)]">
-          Pablo Aguilar <span className="text-[#b69cff]">Bernat</span>
+        <h1 id="titulo" className="m-0 text-[clamp(2.75rem,0.4rem+7.2vw,8.5rem)] leading-[0.9] text-[#f2efe9] [text-shadow:0_2px_30px_rgb(0_0_0/0.6)]">
+          {me.name}
         </h1>
-        <p className="mt-6 max-w-[34ch] border-l-2 border-[#8b5cf6] pl-4 text-lead leading-snug text-[#f3f0f8] [text-shadow:0_1px_16px_rgb(0_0_0/0.8)]">{intro.short}</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a href="#sobre-mi" className="btn btn-accent">
-            Conocé más sobre mí <span aria-hidden="true">↓</span>
-          </a>
-        </div>
-        <span aria-hidden="true" className="pista-scroll pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2" />
+        <p className="mt-6 max-w-[32ch] text-lead leading-snug text-[#f2efe9] [text-shadow:0_1px_16px_rgb(0_0_0/0.8)]">{intro.short}</p>
       </div>
     ),
     tunel: (
@@ -177,15 +168,13 @@ export default function Recorrido({ version }: { version: Version }) {
   const cierre = useRef<HTMLDivElement>(null);
   const puntos = useRef<(HTMLAnchorElement | null)[]>([]);
   const lectura = useRef<HTMLParagraphElement>(null);
-  const avance = useMemo<Avance>(() => ({ s: 0 }), []);
+  const avance = useMemo<Avance>(() => ({ p: 0, z: 0 }), []);
   const debug = useMemo(() => new URLSearchParams(location.search).has("debug"), []);
+  // Pantallas chicas o equipos con pocos núcleos: efectos y sombras más livianos.
+  const liviano = useMemo(() => matchMedia("(max-width: 767px)").matches || (navigator.hardwareConcurrency ?? 8) <= 4, []);
   const [listo, setListo] = useState(false);
   const [progreso, setProgreso] = useState(0);
-  // Se puede empezar cuando están listas las dos primeras escenas; el resto termina de cargar mientras se lee.
-  const alCargar = useCallback((cargadas: number, total: number) => {
-    setProgreso(cargadas / total);
-    if (cargadas >= 2) setListo(true);
-  }, []);
+  const alCargar = useCallback(() => setListo(true), []);
   const [sinCarga, setSinCarga] = useState(false);
   const textos = Textos();
 
@@ -202,20 +191,22 @@ export default function Recorrido({ version }: { version: Version }) {
         const r = el.getBoundingClientRect();
         const largo = Math.max(1, r.height - window.innerHeight);
         const total = Math.min(1, Math.max(0, -r.top / largo));
-        const s = aPantallas(total);
-        avance.s = s;
+        const { p, z } = partesDelScroll(total);
+        avance.p = p;
+        avance.z = z;
+        const salida = 1 - entre(0, 0.4, z); // los paneles se van cuando empieza el acercamiento
         estaciones.forEach((e, i) => {
           const capa = capas.current[i];
           if (!capa) return;
-          const k = visibilidad(e, s);
+          const k = visibilidad(e, p) * salida;
           capa.style.opacity = k.toFixed(3);
           capa.style.transform = `translateY(${((1 - k) * 24).toFixed(1)}px)`;
           capa.inert = k < 0.02;
           capa.style.visibility = k < 0.02 ? "hidden" : "visible";
         });
-        if (fundido.current) fundido.current.style.opacity = entre(FUNDIDO[0], FUNDIDO[1], s).toFixed(3);
+        if (fundido.current) fundido.current.style.opacity = entre(0.55, 1, z).toFixed(3);
         if (cierre.current) {
-          const k = entre(CIERRE[0], CIERRE[1], s);
+          const k = entre(0.85, 1, z);
           cierre.current.style.opacity = k.toFixed(3);
           cierre.current.style.transform = `translateY(${((1 - k) * 24).toFixed(1)}px)`;
           cierre.current.inert = k < 0.5;
@@ -242,7 +233,7 @@ export default function Recorrido({ version }: { version: Version }) {
             else a.removeAttribute("aria-current");
           });
         }
-        if (lectura.current) lectura.current.textContent = `scroll ${total.toFixed(3)} · pantalla ${s.toFixed(2)}`;
+        if (lectura.current) lectura.current.textContent = `scroll ${total.toFixed(3)} · p ${p.toFixed(3)} · z ${z.toFixed(2)}`;
       }
       frame = requestAnimationFrame(tick);
     };
@@ -254,6 +245,14 @@ export default function Recorrido({ version }: { version: Version }) {
       stopReveals();
     };
   }, [avance]);
+
+  // Progreso real de la descarga de modelos y texturas para la pantalla de carga.
+  useEffect(() => {
+    DefaultLoadingManager.onProgress = (_, cargados, total) => setProgreso(total ? cargados / total : 0);
+    return () => {
+      DefaultLoadingManager.onProgress = () => {};
+    };
+  }, []);
 
   useEffect(() => {
     if (!listo) return;
@@ -269,10 +268,9 @@ export default function Recorrido({ version }: { version: Version }) {
       {!sinCarga && <Cargando saliendo={listo} progreso={progreso} />}
 
       <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3">
-        <nav aria-label="Principal" className="mx-auto flex max-w-[1400px] items-center gap-1.5 rounded-[26px] bg-bg/85 py-1.5 pl-3.5 pr-1.5 shadow-[inset_0_0_0_1px_var(--line)] backdrop-blur sm:gap-3 sm:pl-5">
+        <nav aria-label="Principal" className="mx-auto flex max-w-[1400px] items-center gap-2 rounded-[26px] bg-bg/85 py-1.5 pl-4 pr-1.5 shadow-[inset_0_0_0_1px_var(--line)] backdrop-blur sm:gap-3 sm:pl-5">
           <a href="#inicio" className="mr-auto flex min-h-11 min-w-0 items-center truncate font-semibold tracking-tight text-ink no-underline">
-            <span className="min-[380px]:hidden"><span aria-hidden="true">PA</span><span className="sr-only">{me.name}</span></span>
-            <span className="hidden min-[380px]:inline sm:hidden">Pablo</span>
+            <span className="sm:hidden">Pablo</span>
             <span className="hidden sm:inline">{me.name}</span>
           </a>
           <div className="sm:hidden">
@@ -284,7 +282,7 @@ export default function Recorrido({ version }: { version: Version }) {
           <div className="hidden sm:block">
             <ThemeToggle />
           </div>
-          <a href="#proyectos" className="btn btn-accent min-h-11 shrink-0 px-3.5 text-small sm:px-5">
+          <a href="#proyectos" className="btn btn-accent min-h-11 shrink-0 px-4 text-small sm:px-5">
             <span className="sm:hidden">Proyectos</span>
             <span className="hidden sm:inline">Saltar a proyectos</span>
           </a>
@@ -304,7 +302,18 @@ export default function Recorrido({ version }: { version: Version }) {
           ))}
 
           <div className="sticky top-0 h-svh overflow-hidden">
-            <Escenas avance={avance} onProgreso={alCargar} />
+            <Canvas
+              className="!absolute inset-0"
+              dpr={liviano ? [1, 1.5] : [1, 1.75]}
+              shadows="percentage"
+              camera={{ fov: 55, near: 0.05, far: 200, position: [0, 2.4, 32] }}
+              gl={{ antialias: false, powerPreference: "high-performance" }}
+              aria-hidden="true"
+            >
+              <Suspense fallback={null}>
+                <Escena avance={avance} debug={debug} liviano={liviano} onListo={alCargar} />
+              </Suspense>
+            </Canvas>
 
             {estaciones.map((e, i) => (
               <div
@@ -339,7 +348,7 @@ export default function Recorrido({ version }: { version: Version }) {
                       data-activo="false"
                       className="group relative flex h-11 min-w-11 items-center justify-center no-underline"
                     >
-                      <span className="sr-only whitespace-nowrap rounded-full bg-bg/90 px-3 py-1 text-small font-semibold text-ink opacity-0 shadow-[inset_0_0_0_1px_var(--line)] transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[activo=true]:opacity-100 lg:not-sr-only lg:absolute lg:right-full lg:mr-1 lg:whitespace-nowrap!">
+                      <span className="sr-only whitespace-nowrap rounded-full bg-bg/90 px-3 py-1 text-small font-semibold text-ink opacity-0 shadow-[inset_0_0_0_1px_var(--line)] transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[activo=true]:opacity-100 lg:not-sr-only lg:absolute lg:right-full lg:mr-1">
                         {c.label}
                       </span>
                       <span aria-hidden="true" className="block h-2.5 w-2.5 rounded-full bg-ink/45 transition-all duration-200 group-hover:bg-ink group-data-[activo=true]:h-3.5 group-data-[activo=true]:w-3.5 group-data-[activo=true]:bg-accent" />

@@ -1,5 +1,5 @@
-// Pantalla de carga del recorrido: primero mientras baja el código y después
-// con el progreso real de las escenas.
+// Pantalla de carga del recorrido: primero mientras baja el código 3D y después
+// con el progreso real de los modelos y texturas.
 export default function Cargando({ saliendo = false, progreso }: { saliendo?: boolean; progreso?: number }) {
   return (
     <div
@@ -13,7 +13,7 @@ export default function Cargando({ saliendo = false, progreso }: { saliendo?: bo
           style={progreso !== undefined ? { width: `${Math.round(progreso * 100)}%` } : undefined}
         />
       </div>
-      <p className="m-0 text-small text-muted">{saliendo ? "Listo" : progreso ? `Cargando las escenas… ${Math.round(progreso * 100)}%` : "Preparando el recorrido…"}</p>
+      <p className="m-0 text-small text-muted">{saliendo ? "Listo" : progreso ? `Cargando la escena… ${Math.round(progreso * 100)}%` : "Preparando el recorrido…"}</p>
     </div>
   );
 }

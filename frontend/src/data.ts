@@ -24,7 +24,7 @@ export const me = {
   github: "https://github.com/AguilarBernatPablo",
 };
 
-// Textos que usan las dos versiones del sitio (la clásica y el recorrido).
+// Textos que usan las dos versiones del sitio (la simple y el recorrido 3D).
 export const intro = {
   short: "Estudiante avanzado de Analista en Sistemas. Hago páginas y aplicaciones web con IA.",
   hello: "Hola, soy Pablo.",

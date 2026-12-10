@@ -4,7 +4,7 @@ import Cargando from "./recorrido/Cargando";
 import { guardarModo, modoInicial, puede3D, type Modo } from "./lib/modo";
 import type { Version } from "./components/SelectorVersion";
 
-// El recorrido se descarga aparte: quien ve la versión clásica no baja sus escenas.
+// El recorrido 3D se descarga aparte: quien ve la versión clásica no baja Three.js.
 const Recorrido = lazy(() => import("./recorrido/Recorrido"));
 
 export default function App() {
